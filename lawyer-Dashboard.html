@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แดชบอร์ดทนายความ - Lawlane</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        html {
+            height: 100%;
+        }
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            height: 100%; /* Changed */
+        }
+        :root {
+            --lawlane-blue: #003655; /* สีน้ำเงินเข้ม */
+            --lawlane-light-blue: #e6f0ff; /* สีฟ้าอ่อน */
+        }
+        .text-lawlane-blue { color: var(--lawlane-blue); }
+        .bg-lawlane-blue { background-color: var(--lawlane-blue); }
+        .bg-lawlane-100 { background-color: var(--lawlane-light-blue); }
+        .border-lawlane-blue { border-color: var(--lawlane-blue); }
+        
+        .main-layout {
+            display: grid;
+            
+            height: 100%; /* Changed from 100vh */
+        }
+        #sidebar {
+            height: 100%; /* Changed from 100vh */
+            overflow-y: auto;
+            position: fixed;
+            width: 260px;
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+        #main-view-container {
+            margin-left: 260px; /* Offset main content by sidebar width */
+            width: calc(100% - 260px);
+            height: 100%; /* Changed from 100vh */
+            overflow-y: auto;
+        }
+
+        /* Sidebar link styling */
+        .sidebar-link {
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .sidebar-link-active {
+            background-color: var(--lawlane-light-blue);
+            color: var(--lawlane-blue);
+            font-weight: 600;
+        }
+        .sidebar-link-active svg {
+            color: var(--lawlane-blue);
+        }
+
+        /* Calendar Styling */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+        .calendar-day {
+            min-height: 120px;
+        }
+        .calendar-day-other-month {
+            background-color: #f9fafb;
+            color: #a0aec0;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 h-full"> <!-- Changed class -->
+
+    <!-- Toast Notification -->
+    <div id="toast-notification" class="hidden fixed top-5 right-5 z-50">
+        <!-- Content injected by showToast() -->
+    </div>
+
+    <!-- Main Layout: Sidebar + Content Area -->
+    <div class="main-layout">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="bg-white border-r border-gray-200 p-6 flex flex-col justify-between">
+            <nav>
+                <div class="flex items-center mb-8">
+                    <a href="#" onclick="return loadView('marketplace')" class="flex items-center text-3xl font-extrabold text-lawlane-600">
+    <img src="pic/lawlane.png" alt="Lawlane Logo" class="h-16 mr-0">
+    Lawlane
+</a>
+
+                   
+                </div>
+
+                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">เมนูหลัก</h3>
+                <ul class="space-y-2">
+                    <li>
+                        <a href="#" id="nav-lawyer-portal" onclick="return loadView('lawyer-portal')" class="sidebar-link flex items-center px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-lawlane-100">
+                            <!-- SVG icon for Dashboard -->
+                            <svg class="w-5 h-5 mr-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                            </svg>
+                            แดชบอร์ด
+                        </a>
+                    </li>
+                     <li>
+                        <a href="#" id="nav-task-management" onclick="return loadView('task-management')" class="sidebar-link flex items-center px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-lawlane-100">
+                            <!-- SVG icon for Task Management -->
+                            <svg class="w-5 h-5 mr-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                            </svg>
+                            จัดการรายละเอียดงาน
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" id="nav-calendar" onclick="return loadView('calendar')" class="sidebar-link flex items-center px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-lawlane-100">
+                            <!-- SVG icon for Calendar -->
+                            <svg class="w-5 h-5 mr-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                            ปฏิทินนัดหมาย
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" id="nav-finance" onclick="return loadView('finance')" class="sidebar-link flex items-center px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-lawlane-100">
+                            <!-- SVG icon for Finance -->
+                            <svg class="w-5 h-5 mr-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.105 0 2 .895 2 2s-.895 2-2 2-2-.895-2-2 .895-2 2 2zm0 8c-1.105 0-2 .895-2 2s.895 2 2 2 2-.895 2-2-.895-2-2-2zm0-4h.01M12 18h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            การเงินและบัญชี
+                        </a>
+                    </li>
+                </ul>
+
+                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mt-8 mb-4">ตั้งค่า</h3>
+                <ul class="space-y-2">
+                    <li>
+                        <a href="#" id="nav-profile-edit" onclick="return loadView('profile-edit')" class="sidebar-link flex items-center px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-lawlane-100">
+                            <!-- SVG icon for Profile -->
+                            <svg class="w-5 h-5 mr-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                            แก้ไขโปรไฟล์
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="mt-8">
+                 <button onclick="simulateAction('ออกจากระบบ (จำลอง)')" class="w-full text-left sidebar-link flex items-center px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-lawlane-100">
+                    <!-- SVG icon for Logout -->
+                    <svg class="w-5 h-5 mr-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                    ออกจากระบบ
+                </button>
+                <a href="index.html" class="mt-4 w-full text-center text-sm text-lawlane-blue font-medium hover:underline">
+    กลับสู่หน้าหลัก Lawlane
+</a>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main id="main-view-container" class="max-w-full mx-auto px-4 sm:px-6 lg:px-12 py-8 overflow-y-auto">
+            
+            <!-- View 1: Lawyer Dashboard -->
+            <div id="lawyer-portal-view">
+                <!-- Content will be injected by renderLawyerPortalPage() -->
+            </div>
+            
+            <!-- View 2: Task Detail -->
+            <div id="task-detail-view">
+                <!-- Content will be injected by renderTaskDetailPage() -->
+            </div>
+
+            <!-- View 3: Chat -->
+            <div id="chat-view">
+                <!-- Content will be injected by renderChatPage() -->
+            </div>
+
+            <!-- View 4: Client History -->
+            <div id="client-history-view">
+                <!-- Content will be injected by renderClientHistoryPage() -->
+            </div>
+
+            <!-- View 5: Past Case Detail -->
+            <div id="past-case-detail-view">
+                <!-- Content will be injected by renderPastCaseDetailPage() -->
+            </div>
+            
+            <!-- View 6: Profile Edit -->
+            <div id="profile-edit-view">
+                <!-- Content will be injected by renderProfileEditPage() -->
+            </div>
+            
+            <!-- View 7: Finance Page -->
+            <div id="finance-view">
+                <!-- Content will be injected by renderFinancePage() -->
+            </div>
+
+            <!-- View 8: Calendar Page -->
+            <div id="calendar-view">
+                <!-- Content will be injected by renderCalendarPage() -->
+            </div>
+
+            <!-- View 9: Task Management Page -->
+            <div id="task-management-view">
+                <!-- Content will be injected by renderTaskManagementPage() -->
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- MOCK DATA ---
+        const MOCK_TASKS = [
+            { id: 'T1001', client: 'คุณสมชาย ใจดี', title: 'ปรึกษาคดีมรดก', status: 'ใหม่', date: '2025-10-28', description: 'ลูกค้าต้องการปรึกษาเรื่องการแบ่งมรดกที่ดินที่ต่างจังหวัด มีข้อพิพาทกับญาติพี่น้อง', fee: 3000, urgency: 'สูง', files: ['เอกสารโฉนด.pdf', 'พินัยกรรม (ร่าง).docx'] },
+            { id: 'T1002', client: 'คุณวิภาวรรณ ศรีสุข', title: 'ร่างสัญญาจ้างงาน', status: 'กำลังดำเนินการ', date: '2025-10-27', description: 'ลูกค้าเป็น SME ต้องการร่างสัญญาจ้างงานสำหรับพนักงานใหม่ ตำแหน่ง Marketing Manager', fee: 5000, urgency: 'ปานกลาง', files: ['รายละเอียดบริษัท.pdf', 'ขอบเขตงาน.txt'] },
+            { id: 'T1003', client: 'คุณธนพล วงศ์สวัสดิ์', title: 'ตรวจสอบสัญญาเช่าคอนโด', status: 'ใหม่', date: '2025-10-28', description: 'ต้องการให้ตรวจสอบสัญญาเช่าคอนโดก่อนเซ็น มีข้อกังวลเรื่องค่าปรับและเงื่อนไขการย้ายออก', fee: 2500, urgency: 'สูง', files: ['ร่างสัญญาเช่า.pdf'] },
+            { id: 'T1004', client: 'บริษัท เอบีซี โลจิสติกส์ จำกัด', title: 'คดีละเมิดทางการค้า', status: 'รอการติดต่อ', date: '2025-10-26', description: 'ถูกคู่แข่งกล่าวหาว่าละเมิดเครื่องหมายการค้า ต้องการปรึกษาแนวทางต่อสู้คดี', fee: 15000, urgency: 'สูง', files: ['หมายศาล.pdf', 'หลักฐานการจดเครื่องหมาย.pdf'] },
+            { id: 'T1005', client: 'คุณอารยา สุทธิรักษ์', title: 'คดีฟ้องหย่าและแบ่งสินสมรส', status: 'กำลังดำเนินการ', date: '2025-10-25', description: 'ดำเนินการยื่นฟ้องหย่า ต้องการเรียกร้องค่าเลี้ยงดูบุตรและแบ่งสินสมรสที่เป็นบ้านและรถยนต์', fee: 30000, urgency: 'ปานกลาง', files: ['สำเนาทะเบียนสมรส.jpg', 'รายการทรัพย์สิน.xlsx'] }
+        ];
+
+        const MOCK_CLIENT_HISTORY = [
+            { id: 'H2001', title: 'คดีหมิ่นประมาททางโซเชียล', date: '2024-05-15', status: 'ชนะคดี', summary: 'ดำเนินการฟ้องร้องคู่กรณีที่หมิ่นประมาทใน Facebook ศาลตัดสินให้คู่กรณีชดใช้ค่าเสียหายและลงโฆษณาคำขอโทษ' },
+            { id: 'H2002', title: 'จดทะเบียนเครื่องหมายการค้า', date: '2024-01-20', status: 'สำเร็จ', summary: 'ดำเนินการยื่นขอจดทะเบียนเครื่องหมายการค้า "สมชายการช่าง" ผ่านการตรวจสอบและได้รับการอนุมัติ' },
+            { id: 'H2003', title: 'ปรึกษาข้อกฎหมายแรงงาน', date: '2023-11-10', status: 'ให้คำปรึกษา', summary: 'ให้คำปรึกษาเรื่องการเลิกจ้างพนักงานที่ไม่ผ่านการทดลองงาน' }
+        ];
+
+        const MOCK_APPOINTMENTS = [
+            { date: '2025-10-06', time: '10:00', title: 'ประชุมทีม (ภายใน)', type: 'internal' },
+            { date: '2025-10-08', time: '14:00', title: 'วิดีโอคอลล์ คุณวิภาวรรณ (T1002)', type: 'client' },
+            { date: '2025-10-15', time: '09:30', title: 'นัดศาล คดีคุณอารยา (T1005)', type: 'court' },
+            { date: '2025-10-15', time: '13:00', title: 'ปรึกษา คุณสมชาย (T1001)', type: 'client' },
+            { date: '2025-10-22', time: '11:00', title: 'ประชุมเรื่องคดี เอบีซี (T1004)', type: 'client' },
+        ];
+        
+        // --- STATE ---
+        let currentView = 'lawyer-portal';
+
+        // --- UTILITY FUNCTIONS ---
+
+        /**
+         * Simulates a generic action by showing a toast.
+         */
+        function simulateAction(message) {
+            console.log(message);
+            showToast(message, 'info');
+        }
+
+        /**
+         * Displays a toast notification.
+         * @param {string} message The message to display.
+         * @param {'success' | 'error' | 'info'} type The type of toast.
+         */
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast-notification');
+            if (!toast) return;
+
+            let bgColor, textColor, iconSVG;
+
+            switch (type) {
+                case 'success':
+                    bgColor = 'bg-green-100';
+                    textColor = 'text-green-700';
+                    iconSVG = `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>`;
+                    break;
+                case 'error':
+                    bgColor = 'bg-red-100';
+                    textColor = 'text-red-700';
+                    iconSVG = `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-1-9a1 1 0 112 0v4a1 1 0 11-2 0V9zm1-4a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"></path></svg>`;
+                    break;
+                case 'info':
+                default:
+                    bgColor = 'bg-blue-100';
+                    textColor = 'text-blue-700';
+                    iconSVG = `<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2a1 1 0 102 0V7zm-1 4a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"></path></svg>`;
+                    break;
+            }
+
+            toast.innerHTML = `
+                <div class="max-w-sm w-full ${bgColor} shadow-lg rounded-lg pointer-events-auto ring-1 ring-black ring-opacity-5 overflow-hidden">
+                    <div class="p-4">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 ${textColor}">
+                                ${iconSVG}
+                            </div>
+                            <div class="ml-3 w-0 flex-1 pt-0.5">
+                                <p class="text-sm font-medium ${textColor}">${message}</p>
+                            </div>
+                            <div class="ml-4 flex-shrink-0 flex">
+                                <button onclick="closeToast()" class="inline-flex rounded-md ${bgColor} text-gray-400 hover:text-gray-500 focus:outline-none">
+                                    <span class="sr-only">Close</span>
+                                    <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            toast.classList.remove('hidden');
+
+            // Auto-close after 5 seconds
+            setTimeout(() => {
+                closeToast();
+            }, 5000);
+        }
+        
+        /**
+         * Closes the toast notification.
+         */
+        function closeToast() {
+            const toast = document.getElementById('toast-notification');
+            if (toast) {
+                toast.classList.add('hidden');
+                toast.innerHTML = '';
+            }
+        }
+
+        /**
+         * Formats the status badge based on text.
+         */
+        function getStatusBadge(status) {
+            switch (status) {
+                case 'ใหม่':
+                    return `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">${status}</span>`;
+                case 'กำลังดำเนินการ':
+                    return `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">${status}</span>`;
+                case 'รอการติดต่อ':
+                    return `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">${status}</span>`;
+                default:
+                    return `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">${status}</span>`;
+            }
+        }
+        
+        /**
+         * Formats the urgency badge based on text.
+         */
+        function getUrgencyBadge(urgency) {
+            switch (urgency) {
+                case 'สูง':
+                    return `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">${urgency}</span>`;
+                case 'ปานกลาง':
+                    return `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">${urgency}</span>`;
+                case 'ต่ำ':
+                    return `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">${urgency}</span>`;
+                default:
+                    return `<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">${urgency}</span>`;
+            }
+        }
+        
+        /**
+         * Converts number to Thai Baht currency format.
+         */
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB', minimumFractionDigits: 0 }).format(amount);
+        }
+
+        // --- VIEW RENDERING FUNCTIONS ---
+
+        /**
+         * Renders the main Lawyer Dashboard page.
+         */
+        function renderLawyerPortalPage() {
+            const container = document.getElementById('lawyer-portal-view');
+            if (!container) return;
+
+            const summaryStats = [
+                { title: 'งานใหม่วันนี้', value: MOCK_TASKS.filter(t => t.status === 'ใหม่').length, icon: 'new' },
+                { title: 'งานที่กำลังทำ', value: MOCK_TASKS.filter(t => t.status === 'กำลังดำเนินการ').length, icon: 'pending' },
+                { title: 'นัดหมายวันนี้', value: '1', icon: 'calendar' },
+                { title: 'รายได้เดือนนี้ (โดยประมาณ)', value: formatCurrency(42500), icon: 'money' }
+            ];
+
+            // Icon SVGs for stats
+            const icons = {
+                new: `<svg class="w-6 h-6 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>`,
+                pending: `<svg class="w-6 h-6 text-yellow-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`,
+                calendar: `<svg class="w-6 h-6 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>`,
+                money: `<svg class="w-6 h-6 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.105 0 2 .895 2 2s-.895 2-2 2-2-.895-2-2 .895-2 2 2zm0 8c-1.105 0-2 .895-2 2s.895 2 2 2 2-.895 2-2-.895-2-2-2zm0-4h.01M12 18h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`
+            };
+
+            let statsHtml = summaryStats.map(stat => `
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 flex items-center justify-between">
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500 truncate">${stat.title}</dt>
+                        <dd class="mt-1 text-3xl font-semibold text-gray-900">${stat.value}</dd>
+                    </div>
+                    <div class="bg-gray-100 p-3 rounded-full">
+                        ${icons[stat.icon]}
+                    </div>
+                </div>
+            `).join('');
+
+            let tasksHtml = MOCK_TASKS.map(task => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${task.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${task.client}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${task.title}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">${getStatusBadge(task.status)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">${getUrgencyBadge(task.urgency)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${task.date}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button onclick="loadView('task-detail', { taskId: '${task.id}', returnView: 'lawyer-portal' })" class="text-lawlane-blue hover:text-blue-700">ดูรายละเอียด</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            container.innerHTML = `
+                <h1 class="text-3xl font-bold text-gray-900 mb-6">แดชบอร์ดทนายความ</h1>
+                
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+                    ${statsHtml}
+                </div>
+
+                <!-- Task List -->
+                <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                    <div class="p-6 border-b border-gray-200">
+                        <h2 class="text-xl font-semibold text-gray-900">รายการงานที่เข้ามา</h2>
+                        <p class="mt-1 text-sm text-gray-600">งานใหม่และงานที่กำลังดำเนินการ</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Task ID</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ลูกความ</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">เรื่อง</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">สถานะ</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ความเร่งด่วน</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">วันที่</th>
+                                    <th scope="col" class="relative px-6 py-3"><span class="sr-only">Edit</span></th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                ${tasksHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Renders the Task Detail page.
+         * @param {object} param - Parameters, e.g., { taskId: 'T1001', returnView: 'lawyer-portal' }
+         */
+        function renderTaskDetailPage(param) {
+            const container = document.getElementById('task-detail-view');
+            if (!container) return;
+            
+            const { taskId, returnView = 'lawyer-portal' } = param;
+            const task = MOCK_TASKS.find(t => t.id === taskId);
+
+            if (!task) {
+                container.innerHTML = `<p class="text-red-500">ไม่พบงานที่ระบุ (ID: ${taskId})</p>`;
+                return;
+            }
+
+            const filesHtml = task.files.map(file => `
+                <li class="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                    <div class="w-0 flex-1 flex items-center">
+                        <!-- File Icon -->
+                        <svg class="flex-shrink-0 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                        <span class="ml-2 flex-1 w-0 truncate">${file}</span>
+                    </div>
+                    <div class="ml-4 flex-shrink-0">
+                        <button onclick="simulateAction('ดาวน์โหลดไฟล์ ${file}')" class="font-medium text-lawlane-blue hover:text-blue-700">ดาวน์โหลด</button>
+                    </div>
+                </li>
+            `).join('');
+
+            // Securely create the param string for onclick
+            const chatParamString = JSON.stringify({ taskId: task.id, clientName: task.client, returnView: 'task-detail', returnParam: param });
+            const historyParamString = JSON.stringify({ clientId: task.client, returnView: 'task-detail', returnParam: param }); // Assuming client name is unique ID for mock
+
+            container.innerHTML = `
+                <!-- Back Button -->
+                <div class="mb-6">
+                    <button onclick="loadView('${returnView}', ${JSON.stringify(param).replace(/'/g, "\\'")})" class="flex items-center text-sm font-medium text-gray-600 hover:text-gray-900">
+                        <svg class="w-5 h-5 mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        กลับไป
+                    </button>
+                </div>
+
+                <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                    <!-- Header -->
+                    <div class="px-6 py-5 border-b border-gray-200">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h1 class="text-2xl font-bold text-gray-900">${task.title}</h1>
+                                <p class="mt-1 text-sm text-gray-600">ลูกความ: <span class="font-medium text-gray-800">${task.client}</span></p>
+                            </div>
+                            <div class="flex-shrink-0 ml-4">
+                                ${getStatusBadge(task.status)}
+                                ${getUrgencyBadge(task.urgency)}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="px-6 py-6">
+                        <dl class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-6">
+                            <div class="col-span-1">
+                                <dt class="text-sm font-medium text-gray-500">Task ID</dt>
+                                <dd class="mt-1 text-sm text-gray-900">${task.id}</dd>
+                            </div>
+                            <div class="col-span-1">
+                                <dt class="text-sm font-medium text-gray-500">วันที่รับเรื่อง</dt>
+                                <dd class="mt-1 text-sm text-gray-900">${task.date}</dd>
+                            </div>
+                            <div class="col-span-1">
+                                <dt class="text-sm font-medium text-gray-500">ค่าบริการ (ประมาณการ)</dt>
+                                <dd class="mt-1 text-sm font-semibold text-green-700">${formatCurrency(task.fee)}</dd>
+                            </div>
+                            <div class="col-span-1 md:col-span-3">
+                                <dt class="text-sm font-medium text-gray-500">รายละเอียดงาน</dt>
+                                <dd class="mt-1 text-sm text-gray-900 whitespace-pre-line">${task.description}</dd>
+                            </div>
+
+                            <!-- Attached Files -->
+                            <div class="col-span-1 md:col-span-3">
+                                <dt class="text-sm font-medium text-gray-500">เอกสารแนบ</dt>
+                                <dd class="mt-1 border border-gray-200 rounded-md divide-y divide-gray-200">
+                                    <ul role="list">
+                                        ${filesHtml}
+                                    </ul>
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- Action Panel -->
+                <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden mt-6">
+                    <div class="p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4">การดำเนินการ</h2>
+                        <div class="flex flex-wrap gap-4">
+                            <button onclick="loadView('chat', JSON.parse('${chatParamString.replace(/'/g, "\\'")}'))" class="bg-lawlane-blue text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center">
+                                <svg class="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+                                แชทกับลูกค้า
+                            </button>
+                            <button onclick="loadView('client-history', JSON.parse('${historyParamString.replace(/'/g, "\\'")}'))" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-medium border border-gray-300 hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-400 flex items-center">
+                                 <svg class="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M3 6h18M3 18h18" /></svg>
+                                ดูประวัติลูกค้า
+                            </button>
+                            <button onclick="simulateAction('เริ่มวิดีโอคอลล์ (จำลอง)')" class="bg-green-600 text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 flex items-center">
+                                <svg class="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M4 8h8a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2v-6a2 2 0 012-2z" /></svg>
+                                Video Call (จำลอง)
+                            </button>
+                            <button onclick="simulateAction('อัปเดตสถานะ (จำลอง)')" class="bg-yellow-500 text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-400">
+                                อัปเดตสถานะ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Renders the Chat page (Simulated).
+         * @param {object} param - Parameters, e.g., { taskId, clientName, returnView, returnParam }
+         */
+        function renderChatPage(param) {
+            const container = document.getElementById('chat-view');
+            if (!container) return;
+            
+            const { taskId, clientName, returnView, returnParam } = param;
+
+            const messagesHtml = `
+                <!-- Client Message -->
+                <div class="flex justify-start mb-4">
+                    <div class="ml-2 py-3 px-4 bg-gray-200 rounded-br-3xl rounded-tr-3xl rounded-tl-xl text-gray-700">
+                        สวัสดีครับคุณทนาย รบกวนสอบถามเรื่องเอกสารที่ส่งให้ครับ
+                        <div class="text-xs text-gray-500 mt-1 text-right">คุณ ${clientName} - 10:30 น.</div>
+                    </div>
+                </div>
+                <!-- Lawyer Message -->
+                <div class="flex justify-end mb-4">
+                    <div class="mr-2 py-3 px-4 bg-lawlane-blue text-white rounded-bl-3xl rounded-tl-3xl rounded-tr-xl">
+                        สวัสดีครับคุณ ${clientName} ได้รับเอกสารแล้วครับ<br>กำลังตรวจสอบร่างสัญญาเช่าให้ครับ มีข้อไหนกังวลเป็นพิเศษไหมครับ?
+                        <div class="text-xs text-blue-200 mt-1 text-right">คุณ (ทนาย) - 10:32 น.</div>
+                    </div>
+                </div>
+                <!-- Client Message -->
+                <div class="flex justify-start mb-4">
+                    <div class="ml-2 py-3 px-4 bg-gray-200 rounded-br-3xl rounded-tr-3xl rounded-tl-xl text-gray-700">
+                        กังวลเรื่องค่าปรับตอนย้ายออกครับ ดูเหมือนจะสูงไปหน่อย
+                        <div class="text-xs text-gray-500 mt-1 text-right">คุณ ${clientName} - 10:35 น.</div>
+                    </div>
+                </div>
+            `;
+            
+            // Securely create the returnParam string
+            const returnParamString = JSON.stringify(returnParam).replace(/'/g, "\\'");
+
+            container.innerHTML = `
+                <!-- Back Button -->
+                <div class="mb-6">
+                    <button onclick="loadView('${returnView}', JSON.parse('${returnParamString}'))" class="flex items-center text-sm font-medium text-gray-600 hover:text-gray-900">
+                        <svg class="w-5 h-5 mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        กลับไปหน้ารายละเอียดงาน
+                    </button>
+                </div>
+
+                <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                    <!-- Chat Header -->
+                    <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                        <div>
+                            <h2 class="text-xl font-semibold text-gray-900">แชทกับ ${clientName}</h2>
+                            <p class="text-sm text-gray-600">เกี่ยวกับงาน: ${taskId}</p>
+                        </div>
+                        <span class="flex items-center text-sm text-green-600">
+                            <span class="relative flex h-2 w-2 mr-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                            </span>
+                            ออนไลน์
+                        </span>
+                    </div>
+
+                    <!-- Message Area -->
+                    <div class="p-6 h-96 overflow-y-auto" style="max-height: 60vh;">
+                        ${messagesHtml}
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="p-4 bg-gray-50 border-t border-gray-200">
+                        <div class="flex items-center">
+                            <input id="chat-input" type="text" placeholder="พิมพ์ข้อความ..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lawlane-blue focus:border-transparent">
+                            <button onclick="simulateAction('ส่งข้อความ (จำลอง)')" class="ml-3 bg-lawlane-blue text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-blue-700">
+                                ส่ง
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        /**
+         * Renders the Client History page (Simulated).
+         * @param {object} param - Parameters, e.g., { clientId, returnView, returnParam }
+         */
+        function renderClientHistoryPage(param) {
+            const container = document.getElementById('client-history-view');
+            if (!container) return;
+
+            const { clientId, returnView, returnParam } = param;
+            
+            const historyHtml = MOCK_CLIENT_HISTORY.map(item => {
+                 // Securely create the param string for onclick
+                const detailParamString = JSON.stringify({ caseId: item.id, clientName: clientId, returnView: 'client-history', returnParam: param });
+                
+                return `
+                    <li class="p-6 hover:bg-gray-50 flex justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-semibold text-lawlane-blue">${item.title}</h3>
+                            <p class="text-sm text-gray-600 mt-1">${item.summary}</p>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <span class="text-xs font-medium text-gray-500">วันที่: ${item.date}</span>
+                                <span class="text-xs font-medium ${item.status === 'ชนะคดี' || item.status === 'สำเร็จ' ? 'text-green-600' : 'text-gray-600'}">สถานะ: ${item.status}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <button onclick="loadView('past-case-detail', JSON.parse('${detailParamString.replace(/'/g, "\\'")}'))" class="text-lawlane-blue hover:text-blue-700 font-medium text-sm">
+                                ดูรายละเอียด
+                            </button>
+                        </div>
+                    </li>
+                `;
+            }).join('');
+            
+            // Securely create the returnParam string
+            const returnParamString = JSON.stringify(returnParam).replace(/'/g, "\\'");
+
+            container.innerHTML = `
+                <!-- Back Button -->
+                <div class="mb-6">
+                    <button onclick="loadView('${returnView}', JSON.parse('${returnParamString}'))" class="flex items-center text-sm font-medium text-gray-600 hover:text-gray-900">
+                        <svg class="w-5 h-5 mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        กลับไปหน้ารายละเอียดงาน
+                    </button>
+                </div>
+
+                <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                    <div class="p-6 border-b border-gray-200">
+                        <h1 class="text-2xl font-bold text-gray-900">ประวัติเคสของ ${clientId}</h1>
+                        <p class="text-sm text-gray-600 mt-1">แสดงเคสและการปรึกษาที่ผ่านมาทั้งหมด</p>
+                    </div>
+                    
+                    <ul class="divide-y divide-gray-200">
+                        ${historyHtml}
+                    </ul>
+                </div>
+            `;
+        }
+        
+        /**
+         * Renders the Past Case Detail page (Simulated).
+         * @param {object} param - Parameters, e.g., { caseId, clientName, returnView, returnParam }
+         */
+        function renderPastCaseDetailPage(param) {
+            const container = document.getElementById('past-case-detail-view');
+            if (!container) return;
+
+            const { caseId, clientName, returnView, returnParam } = param;
+            const caseItem = MOCK_CLIENT_HISTORY.find(c => c.id === caseId);
+
+            if (!caseItem) {
+                container.innerHTML = `<p class="text-red-500">ไม่พบข้อมูลเคส (ID: ${caseId})</p>`;
+                return;
+            }
+            
+            // Securely create the returnParam string
+            const returnParamString = JSON.stringify(returnParam).replace(/'/g, "\\'");
+
+            container.innerHTML = `
+                <!-- Back Button -->
+                <div class="mb-6">
+                    <button onclick="loadView('${returnView}', JSON.parse('${returnParamString}'))" class="flex items-center text-sm font-medium text-gray-600 hover:text-gray-900">
+                        <svg class="w-5 h-5 mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                        กลับไปหน้าประวัติลูกค้า
+                    </button>
+                </div>
+
+                <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                    <!-- Header -->
+                    <div class="px-6 py-5 border-b border-gray-200">
+                        <h1 class="text-2xl font-bold text-gray-900">${caseItem.title}</h1>
+                        <p class="mt-1 text-sm text-gray-600">ลูกความ: <span class="font-medium text-gray-800">${clientName}</span></p>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="px-6 py-6">
+                        <dl class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-6">
+                            <div class="col-span-1">
+                                <dt class="text-sm font-medium text-gray-500">Case ID</dt>
+                                <dd class="mt-1 text-sm text-gray-900">${caseItem.id}</dd>
+                            </div>
+                            <div class="col-span-1">
+                                <dt class="text-sm font-medium text-gray-500">วันที่สิ้นสุด</dt>
+                                <dd class="mt-1 text-sm text-gray-900">${caseItem.date}</dd>
+                            </div>
+                            <div class="col-span-1">
+                                <dt class="text-sm font-medium text-gray-500">สถานะ</dt>
+                                <dd class="mt-1 text-sm font-semibold ${caseItem.status === 'ชนะคดี' || caseItem.status === 'สำเร็จ' ? 'text-green-700' : 'text-gray-900'}">${caseItem.status}</dd>
+                            </div>
+                            <div class="col-span-1 md:col-span-3">
+                                <dt class="text-sm font-medium text-gray-500">สรุปรายละเอียดเคส</dt>
+                                <dd class="mt-1 text-sm text-gray-900 whitespace-pre-line">${caseItem.summary}</dd>
+                            </div>
+                            
+                            <div class="col-span-1 md:col-span-3">
+                                <dt class="text-sm font-medium text-gray-500">เอกสารแนบ (จำลอง)</dt>
+                                <dd class="mt-1 border border-gray-200 rounded-md divide-y divide-gray-200">
+                                    <ul role="list">
+                                        <li class="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                                            <div class="w-0 flex-1 flex items-center">
+                                                <svg class="flex-shrink-0 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                                <span class="ml-2 flex-1 w-0 truncate">คำพิพากษา_ศาลชั้นต้น.pdf</span>
+                                            </div>
+                                            <div class="ml-4 flex-shrink-0">
+                                                <button onclick="simulateAction('ดาวน์โหลดไฟล์ (จำลอง)')" class="font-medium text-lawlane-blue hover:text-blue-700">ดาวน์โหลด</button>
+                                            </div>
+                                        </li>
+                                         <li class="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+                                            <div class="w-0 flex-1 flex items-center">
+                                                <svg class="flex-shrink-0 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                                <span class="ml-2 flex-1 w-0 truncate">หลักฐานการโอนเงินชดใช้.pdf</span>
+                                            </div>
+                                            <div class="ml-4 flex-shrink-0">
+                                                <button onclick="simulateAction('ดาวน์โหลดไฟล์ (จำลอง)')" class="font-medium text-lawlane-blue hover:text-blue-700">ดาวน์โหลด</button>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Renders the Profile Edit page (Simulated).
+         */
+        function renderProfileEditPage() {
+            const container = document.getElementById('profile-edit-view');
+            if (!container) return;
+            
+            container.innerHTML = `
+                <h1 class="text-3xl font-bold text-gray-900 mb-6">แก้ไขโปรไฟล์</h1>
+                
+                <form action="#" method="POST" onsubmit="event.preventDefault(); simulateAction('บันทึกข้อมูลโปรไฟล์ (จำลอง)');">
+                    <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                        <div class="p-6 space-y-6">
+                            <!-- Profile Photo -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">รูปโปรไฟล์</label>
+                                <div class="mt-2 flex items-center space-x-4">
+                                    <span class="inline-block h-16 w-16 rounded-full overflow-hidden bg-gray-100">
+                                        <img class="h-full w-full object-cover" src="https://placehold.co/128x128/e6f0ff/0033a0?text=ทนาย" alt="รูปโปรไฟล์">
+                                    </span>
+                                    <button type="button" class="bg-white py-2 px-3 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                        เปลี่ยนรูป
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Personal Info -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="first_name" class="block text-sm font-medium text-gray-700">ชื่อจริง</label>
+                                    <input type="text" id="first_name" value="สมศักดิ์" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-lawlane-blue focus:border-lawlane-blue sm:text-sm">
+                                </div>
+                                <div>
+                                    <label for="last_name" class="block text-sm font-medium text-gray-700">นามสกุล</label>
+                                    <input type="text" id="last_name" value="กฎหมายไทย" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-lawlane-blue focus:border-lawlane-blue sm:text-sm">
+                                </div>
+                                <div class="col-span-1 md:col-span-2">
+                                    <label for="email" class="block text-sm font-medium text-gray-700">อีเมล</label>
+                                    <input type="email" id="email" value="somsak.l@lawlane.co" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-lawlane-blue focus:border-lawlane-blue sm:text-sm">
+                                </div>
+                                <div class="col-span-1 md:col-span-2">
+                                    <label for="license_id" class="block text-sm font-medium text-gray-700">เลขที่ใบอนุญาตทนายความ</label>
+                                    <input type="text" id="license_id" value="12345/2540" readonly class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100 text-gray-500 sm:text-sm">
+                                </div>
+                            </div>
+                            
+                            <!-- Expertise -->
+                            <div>
+                                <label for="expertise" class="block text-sm font-medium text-gray-700">ความเชี่ยวชาญ (คั่นด้วยเครื่องหมาย ,)</label>
+                                <input type="text" id="expertise" value="คดีมรดก, สัญญาทางธุรกิจ, คดีแรงงาน" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-lawlane-blue focus:border-lawlane-blue sm:text-sm">
+                            </div>
+
+                            <!-- Bio -->
+                            <div>
+                                <label for="bio" class="block text-sm font-medium text-gray-700">เกี่ยวกับฉัน (สำหรับแสดงในหน้าโปรไฟล์)</label>
+                                <textarea id="bio" rows="4" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-lawlane-blue focus:border-lawlane-blue sm:text-sm">ทนายความผู้มีประสบการณ์มากกว่า 15 ปี ด้านคดีแพ่งและพาณิชย์ เชี่ยวชาญในการเจรจาไกล่เกลี่ยและร่างสัญญา</textarea>
+                            </div>
+
+                        </div>
+                        <div class="px-6 py-4 bg-gray-50 text-right">
+                            <button type="submit" class="bg-lawlane-blue text-white px-6 py-2 rounded-lg font-medium shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                บันทึกการเปลี่ยนแปลง
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            `;
+        }
+        
+        /**
+         * Renders the Finance page (Simulated).
+         */
+        function renderFinancePage() {
+            const container = document.getElementById('finance-view');
+            if (!container) return;
+
+            const transactions = [
+                { id: 'TRX1001', date: '2025-10-27', task: 'T1002 (ร่างสัญญา)', type: 'ค่าบริการ', amount: 5000, status: 'สำเร็จ' },
+                { id: 'TRX1002', date: '2025-10-25', task: 'T1005 (คดีฟ้องหย่า)', type: 'ค่ามัดจำ', amount: 10000, status: 'สำเร็จ' },
+                { id: 'TRX1003', date: '2025-10-24', task: 'T1001 (ปรึกษา)', type: 'รออนุมัติ', amount: 3000, status: 'รอดำเนินการ' },
+                { id: 'TRX1004', date: '2025-10-20', task: '-', type: 'ค่าธรรมเนียมแพลตฟอร์ม', amount: -2500, status: 'สำเร็จ' }
+            ];
+
+            const transactionRows = transactions.map(t => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">${t.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">${t.date}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${t.task}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">${t.type}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium ${t.amount > 0 ? 'text-green-600' : 'text-red-600'}">
+                        ${t.amount > 0 ? '+' : ''}${formatCurrency(t.amount)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        ${t.status === 'สำเร็จ' ? 
+                            '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">สำเร็จ</span>' : 
+                            '<span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">รอดำเนินการ</span>'}
+                    </td>
+                </tr>
+            `).join('');
+
+            container.innerHTML = `
+                <h1 class="text-3xl font-bold text-gray-900 mb-6">การเงินและบัญชี</h1>
+                
+                <!-- Finance Stats -->
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 mb-8">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <dt class="text-sm font-medium text-gray-500">ยอดเงินที่ถอนได้</dt>
+                        <dd class="mt-1 text-3xl font-semibold text-green-700">${formatCurrency(12500)}</dd>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <dt class="text-sm font-medium text-gray-500">ยอดเงินรอดำเนินการ</dt>
+                        <dd class="mt-1 text-3xl font-semibold text-yellow-600">${formatCurrency(3000)}</dd>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                        <dt class="text-sm font-medium text-gray-500">รายรับเดือนนี้ (ต.ค. 2025)</dt>
+                        <dd class="mt-1 text-3xl font-semibold text-gray-900">${formatCurrency(15000)}</dd>
+                    </div>
+                </div>
+
+                <!-- Transaction List -->
+                <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                    <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                        <div>
+                            <h2 class="text-xl font-semibold text-gray-900">รายการธุรกรรมล่าสุด</h2>
+                        </div>
+                        <button onclick="simulateAction('ถอนเงิน (จำลอง)')" class="bg-lawlane-blue text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-blue-700">
+                            ถอนเงิน
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">วันที่</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">งาน</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ประเภท</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">จำนวนเงิน</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">สถานะ</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                ${transactionRows}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Renders the Calendar page (Simulated).
+         */
+        function renderCalendarPage() {
+            const container = document.getElementById('calendar-view');
+            if (!container) return;
+
+            const daysInMonth = 31;
+            const firstDayOfMonth = 3; // 1 ต.ค. 2025 คือวันพุธ (0=Sun, 1=Mon, ..., 3=Wed)
+            const monthName = "ตุลาคม 2025";
+            const dayNames = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+
+            let headerHtml = dayNames.map(day => `<div class="text-center font-semibold text-sm text-gray-700 py-2">${day}</div>`).join('');
+            
+            let daysHtml = '';
+            
+            // Add blank days for the start of the month
+            for (let i = 0; i < firstDayOfMonth; i++) {
+                daysHtml += `<div class="calendar-day border border-gray-100 calendar-day-other-month p-2"></div>`;
+            }
+
+            // Add days of the month
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `2025-10-${day.toString().padStart(2, '0')}`;
+                const appointments = MOCK_APPOINTMENTS.filter(app => app.date === dateStr);
+                
+                let appointmentsHtml = appointments.map(app => {
+                    let bgColor = 'bg-blue-100 border-blue-300';
+                    let textColor = 'text-blue-800';
+                    if (app.type === 'court') {
+                        bgColor = 'bg-red-100 border-red-300';
+                        textColor = 'text-red-800';
+                    } else if (app.type === 'internal') {
+                        bgColor = 'bg-gray-100 border-gray-300';
+                        textColor = 'text-gray-800';
+                    }
+                    return `<div class="mt-1 p-1.5 ${bgColor} ${textColor} rounded-md border text-xs font-medium truncate" title="${app.time} - ${app.title}">
+                        ${app.time} - ${app.title}
+                    </div>`;
+                }).join('');
+
+                daysHtml += `
+                    <div class="calendar-day border border-gray-200 bg-white p-2 relative overflow-hidden">
+                        <div class="font-medium text-gray-800 text-sm">${day}</div>
+                        <div class="mt-1 space-y-1">
+                            ${appointmentsHtml}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Add blank days for the end of the month
+            const totalCells = firstDayOfMonth + daysInMonth;
+            const remainingCells = (7 - (totalCells % 7)) % 7;
+            for (let i = 0; i < remainingCells; i++) {
+                daysHtml += `<div class="calendar-day border border-gray-100 calendar-day-other-month p-2"></div>`;
+            }
+
+
+            container.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">ปฏิทินนัดหมาย</h1>
+                    <button onclick="simulateAction('เพิ่มนัดหมายใหม่ (จำลอง)')" class="bg-lawlane-blue text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-blue-700">
+                        + เพิ่มนัดหมาย
+                    </button>
+                </div>
+                
+                <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                    <!-- Calendar Header -->
+                    <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                        <button onclick="simulateAction('เดือนก่อนหน้า')" class="p-2 rounded-full hover:bg-gray-100">
+                            <svg class="w-5 h-5 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                        </button>
+                        <h2 class="text-xl font-semibold text-gray-900">${monthName}</h2>
+                        <button onclick="simulateAction('เดือนถัดไป')" class="p-2 rounded-full hover:bg-gray-100">
+                            <svg class="w-5 h-5 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                        </button>
+                    </div>
+                    
+                    <!-- Calendar Grid -->
+                    <div class="calendar-grid border-b border-gray-200">
+                        ${headerHtml}
+                    </div>
+                    <div class="calendar-grid">
+                        ${daysHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Renders the Task Management page (Simulated).
+         */
+        function renderTaskManagementPage() {
+            const container = document.getElementById('task-management-view');
+            if (!container) return;
+
+            // Using all tasks from mock data for this view
+            let tasksHtml = MOCK_TASKS.map(task => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${task.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${task.client}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${task.title}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">${getStatusBadge(task.status)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${formatCurrency(task.fee)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${task.date}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-3">
+                        <button onclick="loadView('task-detail', { taskId: '${task.id}', returnView: 'task-management' })" class="text-lawlane-blue hover:text-blue-700">ดู/แก้ไข</button>
+                        <button onclick="simulateAction('ลบงาน ${task.id} (จำลอง)')" class="text-red-600 hover:text-red-800">ลบ</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold text-gray-900">จัดการรายละเอียดงาน</h1>
+                    <button onclick="simulateAction('สร้างงานใหม่ (จำลอง)')" class="bg-lawlane-blue text-white px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-blue-700">
+                        + สร้างงานใหม่
+                    </button>
+                </div>
+
+                <!-- Task List -->
+                <div class="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
+                    <div class="p-6 border-b border-gray-200">
+                        <h2 class="text-xl font-semibold text-gray-900">งานทั้งหมดในระบบ</h2>
+                        <p class="mt-1 text-sm text-gray-600">แสดงงานทั้งหมด รวมถึงงานที่เสร็จสิ้นแล้ว (จำลอง)</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Task ID</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ลูกความ</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">เรื่อง</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">สถานะ</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ค่าบริการ</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">วันที่</th>
+                                    <th scope="col" class="relative px-6 py-3"><span class="sr-only">Actions</span></th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                ${tasksHtml}
+                                <!-- Add mock data for completed tasks if needed -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- NAVIGATION (ROUTING) ---
+
+        /**
+         * Main navigation function. Hides all views and shows the target view.
+         * @param {string} viewId - The ID of the view to show (e.g., 'lawyer-portal', 'task-detail').
+         * @param {object} param - Optional parameters to pass to the rendering function.
+         */
+        function loadView(viewId, param = {}) {
+            console.log(`Loading view: ${viewId}`, param);
+
+            // 1. Hide all main views
+            document.getElementById('lawyer-portal-view').style.display = 'none';
+            document.getElementById('task-detail-view').style.display = 'none';
+            document.getElementById('chat-view').style.display = 'none';
+            document.getElementById('client-history-view').style.display = 'none';
+            document.getElementById('past-case-detail-view').style.display = 'none';
+            document.getElementById('profile-edit-view').style.display = 'none';
+            document.getElementById('finance-view').style.display = 'none';
+            document.getElementById('calendar-view').style.display = 'none';
+            document.getElementById('task-management-view').style.display = 'none';
+
+            // 2. Update active sidebar link
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('sidebar-link-active');
+            });
+            const activeLink = document.getElementById(`nav-${viewId}`);
+            if (activeLink) {
+                activeLink.classList.add('sidebar-link-active');
+            }
+
+            // 3. Find the target container and render content
+            let container;
+            if (viewId === 'lawyer-portal') {
+                container = document.getElementById('lawyer-portal-view');
+                renderLawyerPortalPage();
+            } else if (viewId === 'task-detail') {
+                container = document.getElementById('task-detail-view');
+                renderTaskDetailPage(param);
+            } else if (viewId === 'chat') {
+                container = document.getElementById('chat-view');
+                renderChatPage(param);
+            } else if (viewId === 'client-history') {
+                container = document.getElementById('client-history-view');
+                renderClientHistoryPage(param);
+            } else if (viewId === 'past-case-detail') {
+                container = document.getElementById('past-case-detail-view');
+                renderPastCaseDetailPage(param);
+            } else if (viewId === 'profile-edit') {
+                container = document.getElementById('profile-edit-view');
+                renderProfileEditPage();
+            } else if (viewId === 'finance') {
+                container = document.getElementById('finance-view');
+                renderFinancePage();
+            } else if (viewId === 'calendar') {
+                container = document.getElementById('calendar-view');
+                renderCalendarPage();
+            } else if (viewId === 'task-management') {
+                container = document.getElementById('task-management-view');
+                renderTaskManagementPage();
+            } else {
+                console.error('View ID not recognized:', viewId);
+                // Show dashboard as fallback
+                container = document.getElementById('lawyer-portal-view');
+                renderLawyerPortalPage();
+                document.getElementById('nav-lawyer-portal').classList.add('sidebar-link-active');
+            }
+            
+            if (container) {
+                container.style.display = 'block';
+                currentView = viewId;
+                // Scroll to top of main content area
+                document.getElementById('main-view-container').scrollTop = 0;
+            } else {
+                console.error(`View not found: ${viewId}-view`);
+            }
+
+            return false; // Prevent default link behavior
+        }
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load the default view (Lawyer Dashboard)
+            loadView('lawyer-portal');
+        });
+
+    </script>
+</body>
+</html>
+
+
+

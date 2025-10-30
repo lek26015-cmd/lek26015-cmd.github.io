@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lawlane - แดชบอร์ดผู้ดูแลระบบ</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+          theme: {
+            extend: {
+              colors: {
+                lawlane: {
+                  50: '#e6eff4', 
+                  100: '#cce3ed', 
+                  200: '#99c5d7', 
+                  300: '#66a8c2', 
+                  500: '#003e61', 
+                  600: '#003655', 
+                  700: '#002a42', 
+                  800: '#001f30', 
+                },
+              },
+            },
+          },
+        };
+    </script>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=inter:wght@400;500;600;700;800&family=noto+sans+thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        h1, h2, h3, h4, h5, h6, p, a, span, div, button, label, input, textarea, select, th, td {
+            font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Loading Spinner */
+        .loader {
+            border: 4px solid #f3f3f3; 
+            border-top: 4px solid #003655; 
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Active Sidebar Link Style */
+        .sidebar-link.active {
+            background-color: #003655; /* lawlane-600 */
+            color: white;
+            font-weight: 600;
+        }
+        .sidebar-link:not(.active):hover {
+            background-color: #e6eff4; /* lawlane-50 */
+            color: #003655; /* lawlane-600 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex min-h-screen">
+
+    <!-- Sidebar Navigation --><aside class="w-64 bg-white shadow-md flex-shrink-0">
+        <div class="p-6 border-b border-gray-200">
+               <a href="#" onclick="return loadView('marketplace')" class="flex items-center text-3xl font-extrabold text-lawlane-600">
+    <img src="pic/lawlane.png" alt="Lawlane Logo" class="h-16 mr-0">
+    Lawlane Admin
+</a>
+        </div>
+        <nav class="p-4 space-y-2">
+            <a href="#" onclick="return showSection('dashboard')" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-700 transition duration-200 active">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                แดชบอร์ด
+            </a>
+            <a href="#" onclick="return showSection('clients')" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-700 transition duration-200">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                จัดการลูกค้า
+            </a>
+            <a href="#" onclick="return showSection('lawyers')" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-700 transition duration-200">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                จัดการทนายความ
+            </a>
+            <a href="#" onclick="return showSection('doc-review')" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-700 transition duration-200">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                บริการตรวจสอบเอกสาร
+            </a>
+            <a href="#" onclick="return showSection('biz-reg')" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-700 transition duration-200">
+               <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                บริการจดทะเบียนธุรกิจ
+            </a>
+            <a href="#" onclick="return showSection('website-settings')" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-700 transition duration-200">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.096 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                ตั้งค่าหน้าเว็บ
+            </a>
+            <a href="#" onclick="return showSection('articles')" class="sidebar-link flex items-center px-4 py-3 rounded-lg text-gray-700 transition duration-200">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg>
+                จัดการบทความ (SEO)
+            </a>
+            
+            <a href="index.html"  class="sidebar-link flex items-center px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700 transition duration-200 mt-8">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                กลับสู่หน้าหลัก</a>
+        </nav>
+    </aside>
+
+    <!-- Main Content Area --><main class="flex-grow p-8">
+        
+        <!-- Dashboard Section --><section id="dashboard-section" class="admin-section">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">ภาพรวมระบบ</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 --><div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <h3 class="text-lg font-semibold text-gray-500 mb-2">ลูกค้าทั้งหมด</h3>
+                    <p class="text-4xl font-bold text-lawlane-600">1,250</p>
+                </div>
+                <!-- Card 2 --><div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <h3 class="text-lg font-semibold text-gray-500 mb-2">ทนายความในระบบ</h3>
+                    <p class="text-4xl font-bold text-lawlane-600">150</p>
+                </div>
+                <!-- Card 3 --><div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <h3 class="text-lg font-semibold text-gray-500 mb-2">คำขอเอกสาร</h3>
+                    <p class="text-4xl font-bold text-yellow-600">15</p>
+                </div>
+                <!-- Card 4 --><div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <h3 class="text-lg font-semibold text-gray-500 mb-2">คำขอจดทะเบียน</h3>
+                    <p class="text-4xl font-bold text-yellow-600">8</p>
+                </div>
+            </div>
+            
+            <div class="mt-10 bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                 <h3 class="text-xl font-bold text-gray-800 mb-4">กิจกรรมล่าสุด</h3>
+                 <p class="text-gray-600">ยังไม่มีข้อมูลกิจกรรมล่าสุด (ส่วนนี้จะแสดง log การดำเนินการ)</p>
+            </div>
+        </section>
+
+        <!-- Clients Section --><section id="clients-section" class="admin-section hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">จัดการบัญชีลูกค้า</h2>
+                <input type="text" placeholder="ค้นหาลูกค้า (อีเมล, ชื่อ)..." class="px-4 py-2 border rounded-lg w-1/3">
+            </div>
+            <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 border-b">
+                        <tr>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">อีเมล</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">ชื่อ (ถ้ามี)</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">วันที่สมัคร</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">สถานะ</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">การดำเนินการ</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <!-- Example Row --><tr>
+                            <td class="px-6 py-4 whitespace-nowrap">client1@example.com</td>
+                            <td class="px-6 py-4 whitespace-nowrap">สมชาย</td>
+                            <td class="px-6 py-4 whitespace-nowrap">2024-10-20</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">ใช้งาน</span></td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <button onclick="return showSection('client-details', { id: 'C-001', email: 'client1@example.com', name: 'สมชาย', phone: '081-111-2222', joinDate: '2024-10-20', status: 'active', history: [{type: 'Doc Review', id: 'DOC-001', date: '2024-10-24'}, {type: 'Biz Reg', id: 'BIZ-001', date: '2024-10-22'}] })" class="text-lawlane-600 hover:text-lawlane-800 mr-2">ดู</button>
+                                <button onclick="simulateAdminAction('ระงับ client1')" class="text-yellow-600 hover:text-yellow-800 mr-2">ระงับ</button>
+                                <button onclick="simulateAdminAction('ลบ client1')" class="text-red-600 hover:text-red-800">ลบ</button>
+                            </td>
+                        </tr>
+                         <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">client2@example.com</td>
+                            <td class="px-6 py-4 whitespace-nowrap">-</td>
+                            <td class="px-6 py-4 whitespace-nowrap">2024-10-18</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">ถูกระงับ</span></td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <button onclick="return showSection('client-details', { id: 'C-002', email: 'client2@example.com', name: '-', phone: '-', joinDate: '2024-10-18', status: 'suspended', history: [] })" class="text-lawlane-600 hover:text-lawlane-800 mr-2">ดู</button>
+                                <button onclick="simulateAdminAction('ยกเลิกระงับ client2')" class="text-green-600 hover:text-green-800 mr-2">ยกเลิก</button>
+                                <button onclick="simulateAdminAction('ลบ client2')" class="text-red-600 hover:text-red-800">ลบ</button>
+                            </td>
+                        </tr>
+                        <!-- More rows here --></tbody>
+                </table>
+            </div>
+            <!-- Pagination Placeholder --><div class="mt-6 text-center text-gray-500">แสดง 1-10 จาก 1,250 รายการ</div>
+        </section>
+        
+        <!-- Client Details Section --><section id="client-details-section" class="admin-section hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">รายละเอียดลูกค้า</h2>
+                <button onclick="return showSection('clients')" class="text-sm text-gray-600 hover:text-lawlane-600 transition">
+                    &larr; กลับไปหน้ารายการ
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left/Main Column: Details -->
+                <div class="lg:col-span-2 bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Client Info -->
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-6">ข้อมูลบัญชี</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="text-sm font-medium text-gray-500">ID ลูกค้า</label>
+                                    <p id="client-detail-id" class="text-lg font-semibold text-gray-900">-</p>
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-500">อีเมล</label>
+                                    <p id="client-detail-email" class="text-lg font-semibold text-gray-900">-</p>
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-500">ชื่อ-นามสกุล</label>
+                                    <p id="client-detail-name" class="text-lg font-semibold text-gray-900">-</p>
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-500">เบอร์โทรศัพท์</label>
+                                    <p id="client-detail-phone" class="text-lg font-semibold text-gray-900">-</p>
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-500">วันที่สมัคร</label>
+                                    <p id="client-detail-joinDate" class="text-lg font-semibold text-gray-900">-</p>
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-500">สถานะ</label>
+                                    <p id="client-detail-status-text" class="text-lg font-semibold text-gray-900">-</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Service History -->
+                        <div>
+                             <h3 class="text-xl font-bold text-gray-800 mb-6">ประวัติการใช้บริการ</h3>
+                             <div id="client-detail-history" class="space-y-3 max-h-96 overflow-y-auto">
+                                <!-- JS will populate this -->
+                                <p class="text-gray-500 text-sm">ไม่มีประวัติการใช้บริการ</p>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column: Admin Actions -->
+                <div class="lg:col-span-1 bg-white p-8 rounded-xl shadow-lg border border-gray-100 h-fit">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">การดำเนินการ</h3>
+                    
+                    <form id="client-admin-form" class="space-y-4">
+                        <input type="hidden" id="client-detail-hidden-id">
+                        
+                        <div>
+                            <label for="client-status-select" class="block text-sm font-medium text-gray-700 mb-2">อัปเดตสถานะบัญชี</label>
+                            <select id="client-status-select" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none">
+                                <option value="active">ใช้งาน</option>
+                                <option value="suspended">ระงับการใช้งาน</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="client-admin-notes" class="block text-sm font-medium text-gray-700 mb-2">หมายเหตุ (สำหรับแอดมิน)</label>
+                            <textarea id="client-admin-notes" rows="4" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น ลูกค้าติดต่อสอบถามเรื่อง..."></textarea>
+                        </div>
+                        
+                        <div class="pt-2 space-y-3">
+                            <button type="button" onclick="simulateAdminAction('บันทึกการเปลี่ยนแปลงลูกค้า')" class="w-full px-6 py-3 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300">
+                                บันทึก
+                            </button>
+                             <button type="button" onclick="simulateAdminAction('ลบบัญชีลูกค้าถาวร')" class="w-full px-6 py-3 bg-red-600 text-white font-bold rounded-full shadow-lg hover:bg-red-700 transition duration-300">
+                                ลบบัญชี (ถาวร)
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lawyers Section --><section id="lawyers-section" class="admin-section hidden">
+             <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">จัดการบัญชีทนายความ</h2>
+                 <input type="text" placeholder="ค้นหาทนาย (อีเมล, ชื่อ, เลขใบอนุญาต)..." class="px-4 py-2 border rounded-lg w-1/3">
+            </div>
+            <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 border-b">
+                        <tr>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">อีเมล</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">ชื่อ (ถ้ามี)</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">เลขใบอนุญาต</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">สถานะ</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">การดำเนินการ</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <!-- Example Row 1 (Approved) --><tr>
+                            <td class="px-6 py-4 whitespace-nowrap">lawyer1@example.com</td>
+                            <td class="px-6 py-4 whitespace-nowrap">ทนายวิโรจน์</td>
+                            <td class="px-6 py-4 whitespace-nowrap">1234/2550</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">อนุมัติแล้ว</span></td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <button onclick="return showSection('lawyer-details', { id: 'L-001', email: 'lawyer1@example.com', name: 'ทนายวิโรจน์', phone: '081-234-5678', licenseId: '1234/2550', barAssociation: 'สภาทนายความแห่งประเทศไทย', status: 'approved', joinDate: '2024-10-10', documents: [{ name: 'license_copy.pdf', url: '#' }, { name: 'id_card.jpg', url: '#' }] })" class="text-lawlane-600 hover:text-lawlane-800 mr-2">ดูโปรไฟล์</button>
+                                <button onclick="simulateAdminAction('ระงับ lawyer1')" class="text-yellow-600 hover:text-yellow-800 mr-2">ระงับ</button>
+                            </td>
+                        </tr>
+                         <!-- Example Row 2 (Pending) --><tr>
+                            <td class="px-6 py-4 whitespace-nowrap">lawyer2_new@example.com</td>
+                            <td class="px-6 py-4 whitespace-nowrap">-</td>
+                            <td class="px-6 py-4 whitespace-nowrap">5678/2560</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">รอตรวจสอบ</span></td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <button onclick="return showSection('lawyer-details', { id: 'L-002', email: 'lawyer2_new@example.com', name: '-', phone: '089-876-5432', licenseId: '5678/2560', barAssociation: 'สภาทนายความแห่งประเทศไทย', status: 'pending', joinDate: '2024-10-24', documents: [{ name: 'license_new.pdf', url: '#' }, { name: 'id_card_new.jpg', url: '#' }] })" class="text-blue-600 hover:text-blue-800 mr-2">ตรวจสอบ</button>
+                                <button onclick="simulateAdminAction('อนุมัติ lawyer2')" class="text-green-600 hover:text-green-800 mr-2">อนุมัติ</button>
+                                <button onclick="simulateAdminAction('ปฏิเสธ lawyer2')" class="text-red-600 hover:text-red-800">ปฏิเสธ</button>
+                            </td>
+                        </tr>
+                         <!-- More rows here --></tbody>
+                </table>
+            </div>
+             <!-- Pagination Placeholder --><div class="mt-6 text-center text-gray-500">แสดง 1-10 จาก 150 รายการ</div>
+        </section>
+
+        <!-- Lawyer Details Section --><section id="lawyer-details-section" class="admin-section hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">โปรไฟล์ทนายความ</h2>
+                <button onclick="return showSection('lawyers')" class="text-sm text-gray-600 hover:text-lawlane-600 transition">
+                    &larr; กลับไปหน้ารายการ
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left Column: Details -->
+                <div class="lg:col-span-2 bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">ข้อมูลส่วนตัวและวิชาชีพ</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">ID ทนาย</label>
+                            <p id="lawyer-detail-id" class="text-lg font-semibold text-gray-900">L-001</p>
+                        </div>
+                         <div>
+                            <label class="text-sm font-medium text-gray-500">วันที่เข้าร่วม</label>
+                            <p id="lawyer-detail-joinDate" class="text-lg font-semibold text-gray-900">2024-10-10</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">ชื่อ-นามสกุล</label>
+                            <p id="lawyer-detail-name" class="text-lg font-semibold text-gray-900">ทนายวิโรจน์</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">อีเมล</label>
+                            <p id="lawyer-detail-email" class="text-lg font-semibold text-gray-900">lawyer1@example.com</p>
+                        </div>
+                         <div>
+                            <label class="text-sm font-medium text-gray-500">เบอร์โทรศัพท์</label>
+                            <p id="lawyer-detail-phone" class="text-lg font-semibold text-gray-900">081-234-5678</p>
+                        </div>
+                         <div>
+                            <label class="text-sm font-medium text-gray-500">สถานะบัญชี</label>
+                            <p id="lawyer-detail-status-text" class="text-lg font-semibold text-gray-900">
+                                <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-green-100 text-green-800">อนุมัติแล้ว</span>
+                            </p>
+                        </div>
+                         <div class="md:col-span-2">
+                             <hr class="my-4">
+                         </div>
+                         <div>
+                            <label class="text-sm font-medium text-gray-500">เลขที่ใบอนุญาตทนายความ</label>
+                            <p id="lawyer-detail-licenseId" class="text-lg font-semibold text-gray-900">1234/2550</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">สังกัด</label>
+                            <p id="lawyer-detail-bar" class="text-lg font-semibold text-gray-900">สภาทนายความฯ</p>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-8">
+                    
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">เอกสารยืนยันตัวตน</h3>
+                    <div id="lawyer-detail-docs" class="space-y-3">
+                        <!-- JS will populate this -->
+                        <a href="#" target="_blank" class="flex items-center text-sm text-lawlane-600 hover:underline">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            ดูเอกสาร: license_copy.pdf
+                        </a>
+                        <a href="#" target="_blank" class="flex items-center text-sm text-lawlane-600 hover:underline">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            ดูเอกสาร: id_card.jpg
+                        </a>
+                    </div>
+
+                </div>
+                
+                <!-- Right Column: Admin Actions -->
+                <div class="lg:col-span-1 bg-white p-8 rounded-xl shadow-lg border border-gray-100 h-fit">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">การดำเนินการตรวจสอบ</h3>
+                    
+                    <form id="lawyer-admin-form" class="space-y-4">
+                        <input type="hidden" id="lawyer-detail-hidden-id">
+                        
+                        <div>
+                            <label for="lawyer-status-select" class="block text-sm font-medium text-gray-700 mb-2">อัปเดตสถานะบัญชี</label>
+                            <select id="lawyer-status-select" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none">
+                                <option value="pending">รอตรวจสอบ</option>
+                                <option value="approved">อนุมัติแล้ว</option>
+                                <option value="rejected">ปฏิเสธ</option>
+                                <option value="suspended">ระงับการใช้งาน</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="lawyer-admin-notes" class="block text-sm font-medium text-gray-700 mb-2">หมายเหตุ (สำหรับแอดมิน)</label>
+                            <textarea id="lawyer-admin-notes" rows="4" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น เอกสารใบอนุญาตชัดเจน..."></textarea>
+                        </div>
+                        
+                        <div class="pt-2 space-y-3">
+                            <button type="button" onclick="simulateAdminAction('อนุมัติทนาย L-001')" class="w-full px-6 py-3 bg-green-600 text-white font-bold rounded-full shadow-lg hover:bg-green-700 transition duration-300">
+                                อนุมัติบัญชีนี้
+                            </button>
+                             <button type="button" onclick="simulateAdminAction('ปฏิเสธทนาย L-001')" class="w-full px-6 py-3 bg-red-600 text-white font-bold rounded-full shadow-lg hover:bg-red-700 transition duration-300">
+                                ปฏิเสธ
+                            </button>
+                            <button type="button" onclick="simulateAdminAction('บันทึกการเปลี่ยนแปลง L-001')" class="w-full px-6 py-3 bg-gray-600 text-white font-bold rounded-full shadow-lg hover:bg-gray-700 transition duration-300">
+                                บันทึก (ไม่เปลี่ยนสถานะ)
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Document Review Section --><section id="doc-review-section" class="admin-section hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">จัดการบริการตรวจสอบเอกสาร</h2>
+                <input type="text" placeholder="ค้นหา (ลูกค้า, ชื่อเอกสาร)..." class="px-4 py-2 border rounded-lg w-1/3">
+            </div>
+             <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 border-b">
+                        <tr>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">ID คำขอ</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">ลูกค้า</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">ชื่อไฟล์</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">วันที่ส่ง</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">ทนายที่รับผิดชอบ</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">สถานะ</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">การดำเนินการ</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <!-- Example Row 1 --><tr>
+                            <td class="px-6 py-4 whitespace-nowrap">DOC-001</td>
+                            <td class="px-6 py-4 whitespace-nowrap">client1@example.com</td>
+                            <td class="px-6 py-4 whitespace-nowrap">contract_lease.pdf</td>
+                            <td class="px-6 py-4 whitespace-nowrap">2024-10-24</td>
+                            <td class="px-6 py-4 whitespace-nowrap">ทนายวิโรจน์</td>
+                             <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">กำลังตรวจสอบ</span></td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <button onclick="return showSection('doc-review-details', { id: 'DOC-001', customer: 'client1@example.com', file: { name: 'contract_lease.pdf', url: '#' }, date: '2024-10-24', lawyer: 'ทนายวิโรจน์', status: 'in_progress', userNotes: 'รบกวนช่วยดูข้อ 5.1 เป็นพิเศษครับ', revisedDocs: [{name: 'contract_lease_rev1.pdf', url: '#'}], price: 1500 })" class="text-lawlane-600 hover:text-lawlane-800 mr-2">ดู</button>
+                                <button onclick="simulateAdminAction('มอบหมาย DOC-001 ใหม่')" class="text-yellow-600 hover:text-yellow-800">มอบหมายใหม่</button>
+                            </td>
+                        </tr>
+                        <!-- Example Row 2 --><tr>
+                            <td class="px-6 py-4 whitespace-nowrap">DOC-002</td>
+                            <td class="px-6 py-4 whitespace-nowrap">client3@example.com</td>
+                            <td class="px-6 py-4 whitespace-nowrap">nda_agreement.docx</td>
+                            <td class="px-6 py-4 whitespace-nowrap">2024-10-23</td>
+                            <td class="px-6 py-4 whitespace-nowrap">-</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">รอประเมินราคา</span></td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <button onclick="return showSection('doc-review-details', { id: 'DOC-002', customer: 'client3@example.com', file: { name: 'nda_agreement.docx', url: '#' }, date: '2024-10-23', lawyer: '-', status: 'pending_quote', userNotes: '', revisedDocs: [], price: 0 })" class="text-lawlane-600 hover:text-lawlane-800 mr-2">ดู</button>
+                                <button onclick="simulateAdminAction('มอบหมาย DOC-002')" class="text-green-600 hover:text-green-800">มอบหมายทนาย</button>
+                            </td>
+                        </tr>
+                        <!-- More rows here --></tbody>
+                </table>
+            </div>
+             <!-- Pagination Placeholder --><div class="mt-6 text-center text-gray-500">แสดง 1-10 จาก 15 รายการ</div>
+        </section>
+
+        <!-- Document Review Details Section --><section id="doc-review-details-section" class="admin-section hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">รายละเอียดการตรวจสอบเอกสาร</h2>
+                <button onclick="return showSection('doc-review')" class="text-sm text-gray-600 hover:text-lawlane-600 transition">
+                    &larr; กลับไปหน้ารายการ
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left Column: Details -->
+                <div class="lg:col-span-2 bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">ข้อมูลคำขอ</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">ID คำขอ</label>
+                            <p id="doc-review-detail-id" class="text-lg font-semibold text-gray-900">DOC-001</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">ลูกค้า</label>
+                            <p id="doc-review-detail-customer" class="text-lg font-semibold text-gray-900">client1@example.com</p>
+                        </div>
+                         <div>
+                            <label class="text-sm font-medium text-gray-500">วันที่ส่งคำขอ</label>
+                            <p id="doc-review-detail-date" class="text-lg font-semibold text-gray-900">2024-10-24</p>
+                        </div>
+                         <div>
+                            <label class="text-sm font-medium text-gray-500">สถานะปัจจุบัน</label>
+                            <p id="doc-review-detail-status-text" class="text-lg font-semibold text-gray-900">
+                                <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">กำลังตรวจสอบ</span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                     <div class="mt-6">
+                        <label class="text-sm font-medium text-gray-500">หมายเหตุจากลูกค้า</label>
+                        <p id="doc-review-detail-notes" class="text-lg font-semibold text-gray-900 bg-gray-50 p-4 rounded-lg mt-2">รบกวนช่วยดูข้อ 5.1 เป็นพิเศษครับ</p>
+                    </div>
+                    
+                    <hr class="my-8">
+                    
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">การจัดการเอกสาร</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- User Uploaded Doc -->
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-700 mb-3">เอกสารต้นฉบับ (จากลูกค้า)</h4>
+                            <div id="doc-review-original-doc" class="space-y-2">
+                                <a href="#" target="_blank" class="flex items-center text-sm text-lawlane-600 hover:underline">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                    contract_lease.pdf
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- Admin Revised Docs -->
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-700 mb-3">เอกสารที่แก้ไขแล้ว (สำหรับลูกค้า)</h4>
+                            <div id="doc-review-revised-docs" class="space-y-2">
+                                <!-- JS will populate this -->
+                                <p class="text-gray-500 text-sm">ไม่มีเอกสาร</p>
+                            </div>
+                            
+                            <!-- Admin Upload Form -->
+                            <div class="mt-4">
+                                <label for="admin-revised-doc-upload" class="text-sm font-medium text-gray-700">อัปโหลดเอกสารที่แก้ไขแล้ว:</label>
+                                <input type="file" id="admin-revised-doc-upload" class="mt-1 block w-full text-sm text-gray-500
+                                  file:mr-4 file:py-2 file:px-4
+                                  file:rounded-full file:border-0
+                                  file:text-sm file:font-semibold
+                                  file:bg-lawlane-50 file:text-lawlane-700
+                                  hover:file:bg-lawlane-100">
+                                <button onclick="simulateAdminAction('อัปโหลดเอกสารที่แก้ไขแล้วสำหรับ DOC-001')" class="mt-2 text-sm px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700">อัปโหลด</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column: Admin Actions -->
+                <div class="lg:col-span-1 bg-white p-8 rounded-xl shadow-lg border border-gray-100 h-fit">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">การดำเนินการแอดมิน</h3>
+                    
+                    <form id="doc-review-admin-form" class="space-y-4">
+                        <input type="hidden" id="doc-review-detail-hidden-id">
+                        
+                        <div>
+                            <label for="doc-review-assign-lawyer" class="block text-sm font-medium text-gray-700 mb-2">มอบหมายทนาย</label>
+                            <select id="doc-review-assign-lawyer" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none">
+                                <option value="-">-- ยังไม่มอบหมาย --</option>
+                                <option value="ทนายวิโรจน์">ทนายวิโรจน์</option>
+                                <option value="ทนายอารียา">ทนายอารียา</option>
+                                <option value="Admin">Admin</option>
+                                <!-- JS should populate this list -->
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="doc-review-status-select" class="block text-sm font-medium text-gray-700 mb-2">อัปเดตสถานะ</label>
+                            <select id="doc-review-status-select" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none">
+                                <option value="pending_quote">รอประเมินราคา</option>
+                                <option value="pending_payment">รอชำระเงิน</option>
+                                <option value="in_progress">กำลังตรวจสอบ</option>
+                                <option value="completed">ตรวจสอบแล้ว</option>
+                                <option value="cancelled">ยกเลิก</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="doc-review-price" class="block text-sm font-medium text-gray-700 mb-2">ราคาประเมิน (บาท)</label>
+                            <input type="number" id="doc-review-price" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น 1500">
+                        </div>
+
+                        <div>
+                            <label for="doc-review-admin-notes" class="block text-sm font-medium text-gray-700 mb-2">หมายเหตุ (สำหรับแอดมิน)</label>
+                            <textarea id="doc-review-admin-notes" rows="4" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น ส่งราคาให้ลูกค้าแล้ว..."></textarea>
+                        </div>
+                        
+                        <button type="button" onclick="simulateAdminAction('บันทึกการเปลี่ยนแปลง DOC-001')" class="w-full px-6 py-3 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300">
+                            บันทึกการเปลี่ยนแปลง
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Business Registration Section --><section id="biz-reg-section" class="admin-section hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">จัดการบริการจดทะเบียนธุรกิจ</h2>
+                <input type="text" placeholder="ค้นหา (ลูกค้า, ชื่อบริษัท)..." class="px-4 py-2 border rounded-lg w-1/3">
+            </div>
+             <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 border-b">
+                         <tr>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">ID คำขอ</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">ลูกค้า</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">ประเภท</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">ชื่อธุรกิจ</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">วันที่ส่ง</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">สถานะ</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">การดำเนินการ</th>
+                        </tr>
+                    </thead>
+                     <tbody class="divide-y divide-gray-200">
+                        <!-- Example Row 1 --><tr>
+                            <td class="px-6 py-4 whitespace-nowrap">BIZ-001</td>
+                            <td class="px-6 py-4 whitespace-nowrap">client4@example.com</td>
+                            <td class="px-6 py-4 whitespace-nowrap">บริษัทจำกัด</td>
+                            <td class="px-6 py-4 whitespace-nowrap">บริษัท เอบีซี จำกัด</td>
+                            <td class="px-6 py-4 whitespace-nowrap">2024-10-22</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">ดำเนินการแล้ว</span></td>
+                             <td class="px-6 py-4 whitespace-nowrap">
+                                <button onclick="return showSection('biz-reg-details', { id: 'BIZ-001', customer: 'client4@example.com', type: 'บริษัทจำกัด', name: 'บริษัท เอบีซี จำกัด', date: '2024-10-22', status: 'completed', price: 15000, documents: [{ name: 'dbd_certificate.pdf', url: '#' }], adminNotes: 'ส่งเอกสารให้ลูกค้าแล้ว' })" class="text-lawlane-600 hover:text-lawlane-800">ดู</button>
+                            </td>
+                        </tr>
+                         <tr>
+                            <td class="px-6 py-4 whitespace-nowrap">BIZ-002</td>
+                            <td class="px-6 py-4 whitespace-nowrap">client5@example.com</td>
+                            <td class="px-6 py-4 whitespace-nowrap">เครื่องหมายการค้า</td>
+                            <td class="px-6 py-4 whitespace-nowrap">แบรนด์ XYZ</td>
+                            <td class="px-6 py-4 whitespace-nowrap">2024-10-21</td>
+                            <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">รอเอกสาร</span></td>
+                             <td class="px-6 py-4 whitespace-nowrap">
+                                <button onclick="return showSection('biz-reg-details', { id: 'BIZ-002', customer: 'client5@example.com', type: 'เครื่องหมายการค้า', name: 'แบรนด์ XYZ', date: '2024-10-21', status: 'pending_docs', price: 5000, documents: [], adminNotes: 'รอเอกสาร บัตร ปชช.' })" class="text-lawlane-600 hover:text-lawlane-800 mr-2">ดู</button>
+                                 <button onclick="simulateAdminAction('แจ้งเตือน BIZ-002')" class="text-yellow-600 hover:text-yellow-800">แจ้งเตือน</button>
+                            </td>
+                        </tr>
+                        <!-- More rows here --></tbody>
+                </table>
+             </div>
+             <!-- Pagination Placeholder --><div class="mt-6 text-center text-gray-500">แสดง 1-8 จาก 8 รายการ</div>
+        </section>
+
+        <!-- Business Registration Details Section --><section id="biz-reg-details-section" class="admin-section hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">รายละเอียดการจดทะเบียนธุรกิจ</h2>
+                <button onclick="return showSection('biz-reg')" class="text-sm text-gray-600 hover:text-lawlane-600 transition">
+                    &larr; กลับไปหน้ารายการ
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left Column: Details -->
+                <div class="lg:col-span-2 bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">ข้อมูลคำขอ</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">ID คำขอ</label>
+                            <p id="biz-reg-detail-id" class="text-lg font-semibold text-gray-900">-</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">ลูกค้า</label>
+                            <p id="biz-reg-detail-customer" class="text-lg font-semibold text-gray-900">-</p>
+                        </div>
+                         <div>
+                            <label class="text-sm font-medium text-gray-500">ประเภทบริการ</label>
+                            <p id="biz-reg-detail-type" class="text-lg font-semibold text-gray-900">-</p>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-500">ชื่อธุรกิจ/เครื่องหมาย</label>
+                            <p id="biz-reg-detail-name" class="text-lg font-semibold text-gray-900">-</p>
+                        </div>
+                         <div>
+                            <label class="text-sm font-medium text-gray-500">วันที่ส่งคำขอ</label>
+                            <p id="biz-reg-detail-date" class="text-lg font-semibold text-gray-900">-</p>
+                        </div>
+                         <div>
+                            <label class="text-sm font-medium text-gray-500">สถานะปัจจุบัน</label>
+                            <p id="biz-reg-detail-status-text" class="text-lg font-semibold text-gray-900">-</p>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-8">
+                    
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">เอกสารประกอบ</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- User Uploaded Docs -->
+                        <div>
+                            <h4 class="text-lg font-semibold text-gray-700 mb-3">เอกสาร (จากลูกค้า)</h4>
+                            <div id="biz-reg-detail-docs" class="space-y-2">
+                                <p class="text-gray-500 text-sm">ยังไม่มีเอกสาร</p>
+                            </div>
+                            
+                            <!-- Admin Upload Form (for user) -->
+                            <div class="mt-4">
+                                <label for="admin-biz-doc-upload-user" class="text-sm font-medium text-gray-700">อัปโหลดเอกสาร (ส่งให้ลูกค้า):</label>
+                                <input type="file" id="admin-biz-doc-upload-user" class="mt-1 block w-full text-sm text-gray-500
+                                  file:mr-4 file:py-2 file:px-4
+                                  file:rounded-full file:border-0
+                                  file:text-sm file:font-semibold
+                                  file:bg-lawlane-50 file:text-lawlane-700
+                                  hover:file:bg-lawlane-100">
+                                <button onclick="simulateAdminAction('อัปโหลดเอกสาร BIZ-001')" class="mt-2 text-sm px-3 py-1 bg-blue-600 text-white rounded-md hover:bg-blue-700">อัปโหลด</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column: Admin Actions -->
+                <div class="lg:col-span-1 bg-white p-8 rounded-xl shadow-lg border border-gray-100 h-fit">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">การดำเนินการแอดมิน</h3>
+                    
+                    <form id="biz-reg-admin-form" class="space-y-4">
+                        <input type="hidden" id="biz-reg-detail-hidden-id">
+                        
+                        <div>
+                            <label for="biz-reg-status-select" class="block text-sm font-medium text-gray-700 mb-2">อัปเดตสถานะ</label>
+                            <select id="biz-reg-status-select" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none">
+                                <option value="pending_quote">รอประเมินราคา</option>
+                                <option value="pending_docs">รอเอกสาร</option>
+                                <option value="in_progress">กำลังดำเนินการ</option>
+                                <option value="completed">ดำเนินการแล้ว</option>
+                                <option value="cancelled">ยกเลิก</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="biz-reg-price" class="block text-sm font-medium text-gray-700 mb-2">ราคา (บาท)</label>
+                            <input type="number" id="biz-reg-price" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น 15000">
+                        </div>
+
+                        <div>
+                            <label for="biz-reg-admin-notes" class="block text-sm font-medium text-gray-700 mb-2">หมายเหตุ (สำหรับแอดมิน)</label>
+                            <textarea id="biz-reg-admin-notes" rows="4" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น รอเอกสาร บัตร ปชช. ..."></textarea>
+                        </div>
+                        
+                        <button type="button" onclick="simulateAdminAction('บันทึกการเปลี่ยนแปลง BIZ-001')" class="w-full px-6 py-3 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300">
+                            บันทึกการเปลี่ยนแปลง
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW: Website Settings Section --><section id="website-settings-section" class="admin-section hidden">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6">ตั้งค่าหน้าเว็บ</h2>
+            
+            <!-- Hero Section Editor -->
+            <div class="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+                 <h3 class="text-xl font-bold text-gray-800 mb-6">แก้ไข Hero Section (หน้าแรก)</h3>
+                 
+                <form id="hero-form" class="space-y-6">
+                    <input type="hidden" id="hero-current-image-url" name="hero_current_image_url">
+                    
+                    <!-- Hero Title --><div>
+                        <label for="hero-title" class="block text-sm font-medium text-gray-700 mb-2">หัวข้อหลัก (Title)</label>
+                        <input type="text" id="hero-title" name="hero_title" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น ปรึกษาทนายออนไลน์...">
+                    </div>
+                    
+                     <!-- Hero Subtitle --><div>
+                        <label for="hero-subtitle" class="block text-sm font-medium text-gray-700 mb-2">คำอธิบาย (Subtitle)</label>
+                        <textarea id="hero-subtitle" name="hero_subtitle" rows="3" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="แพลตฟอร์มที่เชื่อมต่อคุณกับทนายความ..."></textarea>
+                    </div>
+
+                    <!-- Hero CTA Button --><div>
+                        <label for="hero-cta-text" class="block text-sm font-medium text-gray-700 mb-2">ข้อความบนปุ่ม (CTA Button)</label>
+                        <input type="text" id="hero-cta-text" name="hero_cta_text" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น ค้นหาทนายเลย">
+                    </div>
+                    
+                    <!-- Hero Image Upload --><div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">ภาพพื้นหลัง Hero</label>
+                        <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                            <div class="space-y-1 text-center">
+                                <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                                    <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-4V24m-4 4a4 4 0 01-4 4H12a4 4 0 01-4-4v-4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                <div class="flex text-sm text-gray-600">
+                                    <label for="hero-file-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-lawlane-600 hover:text-lawlane-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-lawlane-500">
+                                        <span>อัพโหลดไฟล์</span>
+                                        <input id="hero-file-upload" name="hero_bg_image_file" type="file" class="sr-only" accept="image/*" onchange="displayHeroFileName(this)">
+                                    </label>
+                                    <p class="pl-1">หรือลากและวาง</p>
+                                </div>
+                                <p class="text-xs text-gray-500" id="hero-file-name-display">PNG, JPG, GIF (แนะนำขนาด 1920x1080)</p>
+                                <p class="text-xs text-gray-500 mt-2" id="hero-current-image-display"></p>
+                                <button type="button" onclick="handleHeroFileUpload()" class="mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-lawlane-500 hover:bg-lawlane-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lawlane-500">
+                                    <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                    อัปโหลด (จำลอง)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit -->
+                    <div class="pt-6 border-t border-gray-200 flex justify-end">
+                        <button type="submit" class="px-6 py-3 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300">
+                            บันทึกการตั้งค่า Hero
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Other settings sections can be added here -->
+            
+        </section>
+
+        <!-- Articles Section (SEO) --><section id="articles-section" class="admin-section hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800">จัดการบทความ (SEO)</h2>
+                <button onclick="return showSection('article-editor')" class="px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700">
+                    + สร้างบทความใหม่
+                </button>
+            </div>
+             <div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 border-b">
+                         <tr>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">หัวข้อบทความ</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">หมวดหมู่</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">ผู้เขียน</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">วันที่เผยแพร่</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">สถานะ</th>
+                            <th class="px-6 py-3 text-sm font-semibold text-gray-600 uppercase">การดำเนินการ</th>
+                        </tr>
+                    </thead>
+                     <tbody class="divide-y divide-gray-200">
+                        <!-- Example Row 1 --><tr>
+                            <td class="px-6 py-4">5 สิ่งที่ควรรู้ก่อนเซ็นสัญญาจ้างงาน</td>
+                            <td class="px-6 py-4">การจ้างงาน</td>
+                            <td class="px-6 py-4">ทนายวิโรจน์ ส.</td>
+                            <td class="px-6 py-4">2024-10-15</td>
+                            <td class="px-6 py-4"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">เผยแพร่แล้ว</span></td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <button onclick="return showSection('article-editor', { id: 101, title: '5 สิ่งที่ควรรู้ก่อนเซ็นสัญญาจ้างงาน', category: 'การจ้างงาน', author: 'ทนายวิโรจน์ ส.', status: 'published', content: 'เนื้อหาบทความจำลอง...', slug: '5-things-before-sign-contract', meta_desc: 'สรุป 5 สิ่งที่ควรรู้ก่อนเซ็นสัญญาจ้างงาน', image_url: 'https://placehold.co/600x400/lawlane-500/white?text=Article+Image+1' })" class="text-blue-600 hover:text-blue-800 mr-2">แก้ไข</button>
+                                <button onclick="simulateAdminAction('ซ่อน Article 101')" class="text-yellow-600 hover:text-yellow-800 mr-2">ซ่อน</button>
+                                <button onclick="simulateAdminAction('ลบ Article 101')" class="text-red-600 hover:text-red-800">ลบ</button>
+                            </td>
+                        </tr>
+                        <!-- Example Row 2 --><tr>
+                            <td class="px-6 py-4">พินัยกรรมแบบเขียนเอง กับ แบบพิมพ์...</td>
+                            <td class="px-6 py-4">มรดก</td>
+                            <td class="px-6 py-4">ทนายอารียา ช.</td>
+                            <td class="px-6 py-4">2024-10-12</td>
+                            <td class="px-6 py-4"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">เผยแพร่แล้ว</span></td>
+                             <td class="px-6 py-4 whitespace-nowrap">
+                                <button onclick="return showSection('article-editor', { id: 102, title: 'พินัยกรรมแบบเขียนเอง กับ แบบพิมพ์...', category: 'มรดก', author: 'ทนายอารียา ช.', status: 'published', content: 'เนื้อหาบทความจำลอง...', slug: 'will-vs-testament', meta_desc: 'พินัยกรรมแบบเขียนเอง กับ แบบพิมพ์ แบบไหนดีกว่ากัน?', image_url: 'https://placehold.co/600x400/lawlane-500/white?text=Article+Image+2' })" class="text-blue-600 hover:text-blue-800 mr-2">แก้ไข</button>
+                                <button onclick="simulateAdminAction('ซ่อน Article 102')" class="text-yellow-600 hover:text-yellow-800 mr-2">ซ่อน</button>
+                                <button onclick="simulateAdminAction('ลบ Article 102')" class="text-red-600 hover:text-red-800">ลบ</button>
+                            </td>
+                        </tr>
+                          <!-- Example Row 3 (Draft) --><tr>
+                            <td class="px-6 py-4">ข้อควรรู้เกี่ยวกับ PDPA สำหรับ SME</td>
+                            <td class="px-6 py-4">ธุรกิจ</td>
+                            <td class="px-6 py-4">Admin</td>
+                            <td class="px-6 py-4">-</td>
+                            <td class="px-6 py-4"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">ฉบับร่าง</span></td>
+                             <td class="px-6 py-4 whitespace-nowrap">
+                                <button onclick="return showSection('article-editor', { id: 103, title: 'ข้อควรรู้เกี่ยวกับ PDPA สำหรับ SME', category: 'ธุรกิจ', author: 'Admin', status: 'draft', content: 'เนื้อหาฉบับร่าง...', slug: 'pdpa-for-sme', meta_desc: 'สรุป PDPA สำหรับ SME', image_url: '' })" class="text-blue-600 hover:text-blue-800 mr-2">แก้ไข</button>
+                                <button onclick="simulateAdminAction('เผยแพร่ Draft Article')" class="text-green-600 hover:text-green-800 mr-2">เผยแพร่</button>
+                                <button onclick="simulateAdminAction('ลบ Draft Article')" class="text-red-600 hover:text-red-800">ลบ</button>
+                            </td>
+                        </tr>
+                        <!-- More rows here --></tbody>
+                </table>
+            </div>
+             <!-- Pagination Placeholder --><div class="mt-6 text-center text-gray-500">แสดง 1-10 จาก 25 บทความ</div>
+        </section>
+
+        <!-- Article Editor Section --><section id="article-editor-section" class="admin-section hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="article-editor-title" class="text-3xl font-bold text-gray-800">สร้างบทความใหม่</h2>
+                <button onclick="return showSection('articles')" class="text-sm text-gray-600 hover:text-lawlane-600 transition">
+                    &larr; กลับไปหน้ารายการบทความ
+                </button>
+            </div>
+            
+            <div class="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+                <form id="article-form" class="space-y-6">
+                    <input type="hidden" id="article-id" name="article_id">
+                    <input type="hidden" id="article-current-image-url" name="article_current_image_url">
+                    
+                    <!-- Title --><div>
+                        <label for="article-title" class="block text-sm font-medium text-gray-700 mb-2">หัวข้อบทความ (H1)</label>
+                        <input type="text" id="article-title" name="article_title" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น 5 สิ่งที่ควรรู้ก่อนเซ็นสัญญาจ้างงาน">
+                    </div>
+                    
+                    <!-- Slug --><div>
+                        <label for="article-slug" class="block text-sm font-medium text-gray-700 mb-2">Slug (สำหรับ URL)</label>
+                        <div class="flex items-center">
+                            <span class="px-3 py-3 bg-gray-100 border border-r-0 border-gray-200 rounded-l-xl text-gray-500 text-sm">/articles/</span>
+                            <input type="text" id="article-slug" name="article_slug" class="w-full px-4 py-3 rounded-r-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="example-slug-for-seo">
+                        </div>
+                    </div>
+
+                    <!-- Category & Author --><div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="article-category" class="block text-sm font-medium text-gray-700 mb-2">หมวดหมู่</label>
+                            <input type="text" id="article-category" name="article_category" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น การจ้างงาน, มรดก">
+                        </div>
+                         <div>
+                            <label for="article-author" class="block text-sm font-medium text-gray-700 mb-2">ผู้เขียน</label>
+                            <input type="text" id="article-author" name="article_author" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น ทนายวิโรจน์ ส. หรือ Admin">
+                        </div>
+                    </div>
+                    
+                    <!-- Content --><div>
+                        <label for="article-content" class="block text-sm font-medium text-gray-700 mb-2">เนื้อหาบทความ (รองรับ HTML)</label>
+                        <textarea id="article-content" name="article_content" rows="15" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none font-mono" placeholder="<p>เริ่มต้นเขียนเนื้อหา...</p>"></textarea>
+                    </div>
+                    
+                    <!-- Meta Description --><div>
+                        <label for="article-meta-desc" class="block text-sm font-medium text-gray-700 mb-2">Meta Description (สำหรับ SEO)</label>
+                        <textarea id="article-meta-desc" name="article_meta_desc" rows="3" maxlength="160" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="คำอธิบายสั้นๆ (ไม่เกิน 160 ตัวอักษร) สำหรับแสดงใน Google"></textarea>
+                    </div>
+                    
+                    <!-- Image Upload --><div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">ภาพประกอบหลัก</label>
+                        <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                            <div class="space-y-1 text-center">
+                                <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                                    <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-4V24m-4 4a4 4 0 01-4 4H12a4 4 0 01-4-4v-4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                                <div class="flex text-sm text-gray-600">
+                                    <label for="file-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-lawlane-600 hover:text-lawlane-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-lawlane-500">
+                                        <span>อัพโหลดไฟล์</span>
+                                        <input id="file-upload" name="article_image_file" type="file" class="sr-only" accept="image/*" onchange="displayFileName(this)">
+                                    </label>
+                                    <p class="pl-1">หรือลากและวาง</p>
+                                </div>
+                                <p class="text-xs text-gray-500" id="file-name-display">PNG, JPG, GIF ไม่เกิน 10MB</p>
+                                <p class="text-xs text-gray-500 mt-2" id="current-image-display"></p>
+                                <button type="button" onclick="handleFileUpload()" class="mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-lawlane-500 hover:bg-lawlane-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-lawlane-500">
+                                    <svg class="-ml-1 mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                    อัปโหลด
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Status --><div>
+                        <label for="article-status" class="block text-sm font-medium text-gray-700 mb-2">สถานะ</label>
+                        <select id="article-status" name="article_status" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none">
+                            <option value="draft">ฉบับร่าง</option>
+                            <option value="published">เผยแพร่แล้ว</option>
+                        </select>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="pt-6 border-t border-gray-200 flex justify-end">
+                        <button type="submit" class="px-6 py-3 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300">
+                            บันทึกบทความ
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+
+    </main>
+
+    <!-- JavaScript for section switching and file upload --><script>
+        /**
+         * Populates the article editor form.
+         * @param {object | null} data - The article data object, or null for a new article.
+         */
+        function loadArticleEditor(data = null) {
+            const editorTitle = document.getElementById('article-editor-title');
+            const form = document.getElementById('article-form');
+            const fileNameDisplay = document.getElementById('file-name-display');
+            const currentImageDisplay = document.getElementById('current-image-display');
+            
+            if (data) {
+                // --- EDIT MODE ---
+                editorTitle.textContent = 'แก้ไขบทความ';
+                form['article_id'].value = data.id || '';
+                form['article_title'].value = data.title || '';
+                form['article_slug'].value = data.slug || '';
+                form['article_category'].value = data.category || '';
+                form['article_author'].value = data.author || '';
+                form['article_content'].value = data.content || '<p>เนื้อหา...</p>';
+                form['article_meta_desc'].value = data.meta_desc || '';
+                // Store current image URL (if any) in a hidden field
+                form['article_current_image_url'].value = data.image_url || ''; 
+                form['article_status'].value = data.status || 'draft';
+
+                // Display current image URL (if available)
+                if (data.image_url) {
+                    currentImageDisplay.innerHTML = `<span class="text-gray-700">ภาพปัจจุบัน:</span> <a href="${data.image_url}" target="_blank" class="text-lawlane-600 hover:underline">${data.image_url.split('/').pop()}</a>`;
+                } else {
+                    currentImageDisplay.textContent = '';
+                }
+                fileNameDisplay.textContent = 'PNG, JPG, GIF ไม่เกิน 10MB'; // Reset file name display
+                form['file-upload'].value = null; // Clear selected file in input
+            } else {
+                // --- CREATE NEW MODE ---
+                editorTitle.textContent = 'สร้างบทความใหม่';
+                form.reset(); // Clear all fields
+                form['article_id'].value = ''; // Ensure ID is empty
+                form['article_current_image_url'].value = ''; // Clear current image URL
+                form['article_status'].value = 'draft'; // Default to draft
+                fileNameDisplay.textContent = 'PNG, JPG, GIF ไม่เกิน 10MB';
+                currentImageDisplay.textContent = '';
+                form['file-upload'].value = null; // Clear selected file in input
+            }
+        }
+        
+        /**
+         * Populates the Client details page.
+         * @param {object} data - The client data.
+         */
+        function loadClientDetails(data) {
+            if (!data) return;
+
+            // --- Helper mapping for status ---
+            const statusMap = {
+                active: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-green-100 text-green-800">ใช้งาน</span>',
+                suspended: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-red-100 text-red-800">ถูกระงับ</span>'
+            };
+            
+            // --- Populate Details ---
+            document.getElementById('client-detail-id').textContent = data.id;
+            document.getElementById('client-detail-email').textContent = data.email;
+            document.getElementById('client-detail-name').textContent = data.name || '-';
+            document.getElementById('client-detail-phone').textContent = data.phone || '-';
+            document.getElementById('client-detail-joinDate').textContent = data.joinDate;
+            document.getElementById('client-detail-status-text').innerHTML = statusMap[data.status] || data.status;
+
+            // --- Populate Admin Form ---
+            document.getElementById('client-detail-hidden-id').value = data.id;
+            document.getElementById('client-status-select').value = data.status;
+            document.getElementById('client-admin-notes').value = data.adminNotes || '';
+            
+            // --- Populate Service History ---
+            const historyContainer = document.getElementById('client-detail-history');
+            historyContainer.innerHTML = ''; // Clear existing
+            if (data.history && data.history.length > 0) {
+                data.history.forEach(item => {
+                    let icon = 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'; // Doc icon
+                    let link = `showSection('doc-review-details', { id: '${item.id}' })`; // Mock link
+                    if (item.type === 'Biz Reg') {
+                        icon = 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'; // Biz icon
+                        link = `showSection('biz-reg-details', { id: '${item.id}' })`; // Mock link
+                    }
+                    
+                    historyContainer.innerHTML += `
+                        <a href="#" onclick="return ${link}" class="flex items-center p-3 bg-gray-50 rounded-lg hover:bg-lawlane-50 transition">
+                            <svg class="w-5 h-5 mr-3 text-lawlane-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${icon}"></path></svg>
+                            <div>
+                                <p class="text-sm font-semibold text-gray-800">${item.type} (ID: ${item.id})</p>
+                                <p class="text-xs text-gray-500">วันที่: ${item.date}</p>
+                            </div>
+                        </a>`;
+                });
+            } else {
+                historyContainer.innerHTML = '<p class="text-gray-500 text-sm p-3">ไม่มีประวัติการใช้บริการ</p>';
+            }
+        }
+
+        /**
+         * Populates the Lawyer details page.
+         * @param {object} data - The lawyer data.
+         */
+        function loadLawyerDetails(data) {
+            if (!data) return;
+
+            // --- Helper mapping for status ---
+            const statusMap = {
+                pending: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">รอตรวจสอบ</span>',
+                approved: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-green-100 text-green-800">อนุมัติแล้ว</span>',
+                rejected: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-red-100 text-red-800">ปฏิเสธ</span>',
+                suspended: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">ถูกระงับ</span>'
+            };
+            
+            // --- Populate Details ---
+            document.getElementById('lawyer-detail-id').textContent = data.id;
+            document.getElementById('lawyer-detail-joinDate').textContent = data.joinDate;
+            document.getElementById('lawyer-detail-name').textContent = data.name;
+            document.getElementById('lawyer-detail-email').textContent = data.email;
+            document.getElementById('lawyer-detail-phone').textContent = data.phone;
+            document.getElementById('lawyer-detail-licenseId').textContent = data.licenseId;
+            document.getElementById('lawyer-detail-bar').textContent = data.barAssociation || 'สภาทนายความฯ';
+            document.getElementById('lawyer-detail-status-text').innerHTML = statusMap[data.status] || data.status;
+
+            // --- Populate Admin Form ---
+            document.getElementById('lawyer-detail-hidden-id').value = data.id;
+            document.getElementById('lawyer-status-select').value = data.status;
+            document.getElementById('lawyer-admin-notes').value = data.adminNotes || '';
+            
+            // --- Populate Documents List ---
+            const docsContainer = document.getElementById('lawyer-detail-docs');
+            docsContainer.innerHTML = ''; // Clear existing
+            if (data.documents && data.documents.length > 0) {
+                data.documents.forEach(doc => {
+                    docsContainer.innerHTML += `
+                        <a href="${doc.url || '#'}" target="_blank" class="flex items-center text-sm text-lawlane-600 hover:underline">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                            ดูเอกสาร: ${doc.name}
+                        </a>`;
+                });
+            } else {
+                docsContainer.innerHTML = '<p class="text-gray-500 text-sm">ไม่มีเอกสารอัปโหลด</p>';
+            }
+        }
+
+        /**
+         * Populates the Document Review details page.
+         * @param {object} data - The document review request data.
+         */
+        function loadDocReviewDetails(data) {
+            if (!data) return;
+            
+            // --- Helper mapping for status ---
+            const statusMap = {
+                pending_quote: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">รอประเมินราคา</span>',
+                pending_payment: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">รอชำระเงิน</span>',
+                in_progress: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">กำลังตรวจสอบ</span>',
+                completed: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-green-100 text-green-800">ตรวจสอบแล้ว</span>',
+                cancelled: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-red-100 text-red-800">ยกเลิก</span>'
+            };
+
+            // --- Populate Details ---
+            document.getElementById('doc-review-detail-id').textContent = data.id;
+            document.getElementById('doc-review-detail-customer').textContent = data.customer;
+            document.getElementById('doc-review-detail-date').textContent = data.date;
+            document.getElementById('doc-review-detail-notes').textContent = data.userNotes || '(ไม่มีหมายเหตุ)';
+            document.getElementById('doc-review-detail-status-text').innerHTML = statusMap[data.status] || data.status;
+
+            // --- Populate Admin Form ---
+            document.getElementById('doc-review-detail-hidden-id').value = data.id;
+            document.getElementById('doc-review-status-select').value = data.status;
+            document.getElementById('doc-review-assign-lawyer').value = data.lawyer || '-';
+            document.getElementById('doc-review-price').value = data.price || '';
+            document.getElementById('doc-review-admin-notes').value = data.adminNotes || '';
+
+            // --- Populate Original Doc ---
+            const originalDocContainer = document.getElementById('doc-review-original-doc');
+            originalDocContainer.innerHTML = ''; // Clear existing
+            if (data.file && data.file.name) {
+                 originalDocContainer.innerHTML = `
+                <a href="${data.file.url || '#'}" target="_blank" class="flex items-center text-sm text-lawlane-600 hover:underline">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    ${data.file.name}
+                </a>`;
+            } else {
+                 originalDocContainer.innerHTML = '<p class="text-gray-500 text-sm">ไม่มีไฟล์ต้นฉบับ</p>';
+            }
+            
+            // --- Populate Revised Docs List ---
+            const revisedDocsContainer = document.getElementById('doc-review-revised-docs');
+            revisedDocsContainer.innerHTML = ''; // Clear existing
+            if (data.revisedDocs && data.revisedDocs.length > 0) {
+                data.revisedDocs.forEach(doc => {
+                    revisedDocsContainer.innerHTML += `
+                        <a href="${doc.url || '#'}" target="_blank" class="flex items-center text-sm text-green-600 hover:underline">
+                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            ${doc.name} (แก้ไขแล้ว)
+                        </a>`;
+                });
+            } else {
+                revisedDocsContainer.innerHTML = '<p class="text-gray-500 text-sm">ยังไม่มีเอกสารที่แก้ไข</p>';
+            }
+        }
+
+        /**
+         * Populates the Business Registration details page.
+         * @param {object} data - The business registration request data.
+         */
+        function loadBizRegDetails(data) {
+            if (!data) return;
+            
+            // --- Helper mapping for status ---
+            const statusMap = {
+                pending_quote: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">รอประเมินราคา</span>',
+                pending_docs: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">รอเอกสาร</span>',
+                in_progress: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">กำลังดำเนินการ</span>',
+                completed: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-green-100 text-green-800">ดำเนินการแล้ว</span>',
+                cancelled: '<span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-red-100 text-red-800">ยกเลิก</span>'
+            };
+
+            // --- Populate Details ---
+            document.getElementById('biz-reg-detail-id').textContent = data.id;
+            document.getElementById('biz-reg-detail-customer').textContent = data.customer;
+            document.getElementById('biz-reg-detail-type').textContent = data.type;
+            document.getElementById('biz-reg-detail-name').textContent = data.name;
+            document.getElementById('biz-reg-detail-date').textContent = data.date;
+            document.getElementById('biz-reg-detail-status-text').innerHTML = statusMap[data.status] || data.status;
+
+            // --- Populate Admin Form ---
+            document.getElementById('biz-reg-detail-hidden-id').value = data.id;
+            document.getElementById('biz-reg-status-select').value = data.status;
+            document.getElementById('biz-reg-price').value = data.price || '';
+            document.getElementById('biz-reg-admin-notes').value = data.adminNotes || '';
+            
+            // --- Populate Documents List ---
+            const docsContainer = document.getElementById('biz-reg-detail-docs');
+            docsContainer.innerHTML = ''; // Clear existing
+            if (data.documents && data.documents.length > 0) {
+                data.documents.forEach(doc => {
+                    docsContainer.innerHTML += `
+                        <a href="${doc.url || '#'}" target="_blank" class="flex items-center text-sm text-lawlane-600 hover:underline">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            ${doc.name}
+                        </a>`;
+                });
+            } else {
+                docsContainer.innerHTML = '<p class="text-gray-500 text-sm">ยังไม่มีเอกสารจากลูกค้า</p>';
+            }
+        }
+        
+        /**
+         * Populates the Website Settings form (Hero section).
+         * @param {object | null} data - The current website settings data.
+         */
+        function loadWebsiteSettings(data = null) {
+            const form = document.getElementById('hero-form');
+            const fileNameDisplay = document.getElementById('hero-file-name-display');
+            const currentImageDisplay = document.getElementById('hero-current-image-display');
+            
+            if (data) {
+                // --- Load Existing Data ---
+                form['hero_title'].value = data.hero.title || '';
+                form['hero_subtitle'].value = data.hero.subtitle || '';
+                form['hero_cta_text'].value = data.hero.ctaText || '';
+                form['hero-current-image-url'].value = data.hero.imageUrl || ''; 
+
+                if (data.hero.imageUrl) {
+                    currentImageDisplay.innerHTML = `<span class="text-gray-700">ภาพปัจจุบัน:</span> <a href="${data.hero.imageUrl}" target="_blank" class="text-lawlane-600 hover:underline">${data.hero.imageUrl.split('/').pop()}</a>`;
+                } else {
+                    currentImageDisplay.textContent = '';
+                }
+                fileNameDisplay.textContent = 'PNG, JPG, GIF (แนะนำขนาด 1920x1080)';
+                form['hero-file-upload'].value = null; 
+            } else {
+                // --- No data passed, reset ---
+                form.reset();
+                form['hero-current-image-url'].value = ''; 
+                fileNameDisplay.textContent = 'PNG, JPG, GIF (แนะนำขนาด 1920x1080)';
+                currentImageDisplay.textContent = '';
+                form['hero-file-upload'].value = null; 
+            }
+        }
+
+
+        /**
+         * Handles form submission for the article editor.
+         */
+        async function handleArticleFormSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const articleId = form['article_id'].value;
+            const title = form['article_title'].value;
+            
+            // In a real application, you would handle file upload first,
+            // then get the URL and include it in the formData.
+            // For this simulation, we'll just use the existing/newly uploaded URL (if any).
+            let imageUrlToSave = form['article_current_image_url'].value; // Use existing URL by default
+
+            // If a new file was selected, simulate its upload and get a temporary URL
+            const fileInput = form['file-upload'];
+            if (fileInput.files.length > 0) {
+                // Simulate file upload and get a dummy URL. 
+                // In a real app, this would involve an AJAX request to your backend.
+                console.log("Simulating upload of:", fileInput.files[0].name);
+                // For demonstration, let's assume a successful upload returns a new URL
+                imageUrlToSave = `https://mock-cdn.com/${Date.now()}_${fileInput.files[0].name}`;
+                alert(`จำลองการอัปโหลดไฟล์ ${fileInput.files[0].name} สำเร็จ!`);
+            }
+
+
+            const formData = {
+                id: articleId || `NEW-${Date.now()}`,
+                title: title,
+                slug: form['article_slug'].value,
+                category: form['article_category'].value,
+                author: form['article_author'].value,
+                content: form['article_content'].value,
+                meta_desc: form['article_meta_desc'].value,
+                image_url: imageUrlToSave, // Use the determined image URL
+                status: form['article_status'].value
+            };
+            
+            const action = articleId ? 'อัปเดต' : 'สร้าง';
+            
+            // Simulate saving
+            console.log(`Saving Article (Action: ${action}):`, formData);
+            alert(`จำลองการบันทึกบทความ: ${title}`);
+            
+            // After saving, return to the articles list
+            showSection('articles');
+        }
+
+        /**
+         * Handles form submission for the Hero settings.
+         */
+        async function handleHeroFormSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            
+            let imageUrlToSave = form['hero-current-image-url'].value; 
+
+            const fileInput = form['hero-file-upload'];
+            if (fileInput.files.length > 0) {
+                console.log("Simulating Hero BG upload of:", fileInput.files[0].name);
+                imageUrlToSave = `https://mock-cdn.com/${Date.now()}_${fileInput.files[0].name}`;
+                alert(`จำลองการอัปโหลดไฟล์พื้นหลัง Hero ${fileInput.files[0].name} สำเร็จ!`);
+            }
+
+            const formData = {
+                hero: {
+                    title: form['hero_title'].value,
+                    subtitle: form['hero_subtitle'].value,
+                    ctaText: form['hero_cta_text'].value,
+                    imageUrl: imageUrlToSave,
+                }
+            };
+            
+            console.log("Saving Hero Settings:", formData);
+            alert(`จำลองการบันทึกการตั้งค่า Hero Section`);
+            
+            // Stay on the same page after saving
+            // showSection('website-settings'); 
+        }
+
+        /**
+         * Displays the name of the selected file (for Article).
+         */
+        function displayFileName(input) {
+            const fileNameDisplay = document.getElementById('file-name-display');
+            if (input.files.length > 0) {
+                fileNameDisplay.textContent = `ไฟล์ที่เลือก: ${input.files[0].name}`;
+                document.getElementById('current-image-display').textContent = ''; // Clear current URL display
+            } else {
+                fileNameDisplay.textContent = 'PNG, JPG, GIF ไม่เกิน 10MB';
+                // Restore current image display if it had a value
+                const currentImageUrl = document.getElementById('article-current-image-url').value;
+                 if (currentImageUrl) {
+                    document.getElementById('current-image-display').innerHTML = `<span class="text-gray-700">ภาพปัจจุบัน:</span> <a href="${currentImageUrl}" target="_blank" class="text-lawlane-600 hover:underline">${currentImageUrl.split('/').pop()}</a>`;
+                }
+            }
+        }
+        
+        /**
+         * Displays the name of the selected file (for Hero).
+         */
+        function displayHeroFileName(input) {
+            const fileNameDisplay = document.getElementById('hero-file-name-display');
+            if (input.files.length > 0) {
+                fileNameDisplay.textContent = `ไฟล์ที่เลือก: ${input.files[0].name}`;
+                document.getElementById('hero-current-image-display').textContent = ''; 
+            } else {
+                fileNameDisplay.textContent = 'PNG, JPG, GIF (แนะนำขนาด 1920x1080)';
+                const currentImageUrl = document.getElementById('hero-current-image-url').value;
+                 if (currentImageUrl) {
+                    document.getElementById('hero-current-image-display').innerHTML = `<span class="text-gray-700">ภาพปัจจุบัน:</span> <a href="${currentImageUrl}" target="_blank" class="text-lawlane-600 hover:underline">${currentImageUrl.split('/').pop()}</a>`;
+                }
+            }
+        }
+
+        /**
+         * Simulates a separate file upload action (for Article).
+         */
+        function handleFileUpload() {
+            const fileInput = document.getElementById('file-upload');
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                console.log("Uploading file:", file.name, file.type, file.size);
+                
+                // Simulate successful upload and get a temporary URL
+                const uploadedImageUrl = `https://mock-cdn.com/${Date.now()}_${file.name}`;
+                document.getElementById('article-current-image-url').value = uploadedImageUrl;
+                document.getElementById('current-image-display').innerHTML = `<span class="text-gray-700">อัปโหลดแล้ว:</span> <a href="${uploadedImageUrl}" target="_blank" class="text-lawlane-600 hover:underline">${file.name}</a>`;
+                alert(`ไฟล์ '${file.name}' อัปโหลดสำเร็จแล้ว!`);
+                
+                // Clear the file input after "upload" so user can select another if needed
+                fileInput.value = null; 
+                document.getElementById('file-name-display').textContent = 'PNG, JPG, GIF ไม่เกิน 10MB';
+
+            } else {
+                alert('กรุณาเลือกไฟล์ภาพที่ต้องการอัปโหลด');
+            }
+        }
+        
+        /**
+         * Simulates a separate file upload action (for Hero).
+         */
+        function handleHeroFileUpload() {
+            const fileInput = document.getElementById('hero-file-upload');
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                console.log("Uploading Hero file:", file.name);
+                
+                const uploadedImageUrl = `https://mock-cdn.com/${Date.now()}_${file.name}`;
+                document.getElementById('hero-current-image-url').value = uploadedImageUrl;
+                document.getElementById('hero-current-image-display').innerHTML = `<span class="text-gray-700">อัปโหลดแล้ว:</span> <a href="${uploadedImageUrl}" target="_blank" class="text-lawlane-600 hover:underline">${file.name}</a>`;
+                alert(`ไฟล์ '${file.name}' อัปโหลดสำเร็จแล้ว!`);
+                
+                fileInput.value = null; 
+                document.getElementById('hero-file-name-display').textContent = 'PNG, JPG, GIF (แนะนำขนาด 1920x1080)';
+
+            } else {
+                alert('กรุณาเลือกไฟล์ภาพที่ต้องการอัปโหลด');
+            }
+        }
+
+
+        /**
+         * Switches the visible admin section.
+         * @param {string} sectionId - The ID of the section to show.
+         * @param {object | null} param - Optional parameter (e.g., article data for editor).
+         */
+        function showSection(sectionId, param = null) {
+            // Hide all sections
+            document.querySelectorAll('.admin-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show the target section
+            const targetSection = document.getElementById(sectionId + '-section');
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            } else {
+                 // Fallback to dashboard if ID is invalid
+                 document.getElementById('dashboard-section').classList.remove('hidden');
+                 sectionId = 'dashboard'; // Update sectionId for active link styling
+            }
+
+            // --- Handle special section logic ---
+            if (sectionId === 'article-editor') {
+                loadArticleEditor(param); // param contains article data or is null
+            } else if (sectionId === 'client-details') {
+                loadClientDetails(param); // param contains client data
+            } else if (sectionId === 'lawyer-details') {
+                loadLawyerDetails(param); // param contains lawyer data
+            } else if (sectionId === 'doc-review-details') {
+                loadDocReviewDetails(param); // param contains doc review data
+            } else if (sectionId === 'biz-reg-details') {
+                loadBizRegDetails(param); // param contains biz reg data
+            } else if (sectionId === 'website-settings') {
+                // Load mock data for hero section
+                loadWebsiteSettings({ 
+                    hero: { 
+                        title: 'ปรึกษาทนายออนไลน์', 
+                        subtitle: 'แพลตฟอร์มที่เชื่อมต่อคุณกับทนายความ...', 
+                        ctaText: 'ค้นหาทนายเลย', 
+                        imageUrl: 'https://placehold.co/1920x1080/003655/white?text=Current+Hero+Image' 
+                    } 
+                });
+            } else if (sectionId === 'articles') {
+                // Optional: Add logic to refresh the article list here
+                console.log("Refreshing article list (simulation)");
+            }
+
+            // Update active link in sidebar
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+                
+                // Determine the "parent" section for highlighting
+                let linkSection = sectionId;
+                if (sectionId === 'article-editor') {
+                    linkSection = 'articles';
+                } else if (sectionId === 'client-details') {
+                    linkSection = 'clients';
+                } else if (sectionId === 'lawyer-details') {
+                    linkSection = 'lawyers';
+                } else if (sectionId === 'doc-review-details') {
+                    linkSection = 'doc-review';
+                } else if (sectionId === 'biz-reg-details') {
+                    linkSection = 'biz-reg';
+                } else if (sectionId === 'website-settings') {
+                    linkSection = 'website-settings';
+                }
+                
+                if (link.getAttribute('onclick').includes(`showSection('${linkSection}')`)) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Update page title (optional)
+            const sectionTitle = document.querySelector(`#${sectionId}-section h2`)?.innerText || 'แดชบอร์ด';
+            document.title = `Admin: ${sectionTitle} - Lawlane`;
+
+            return false; // Prevent default link behavior
+        }
+
+        // Simulate admin actions (replace with actual logic)
+        function simulateAdminAction(action) {
+            console.log("Admin Action:", action);
+            alert(`จำลองการดำเนินการ: ${action}`); // Replace alert with better UI later
+        }
+
+        // Initial setup: Ensure dashboard is visible and link is active
+        document.addEventListener('DOMContentLoaded', () => {
+            showSection('dashboard');
+            
+            // Attach form listener for the new article editor
+            const articleForm = document.getElementById('article-form');
+            if(articleForm) {
+                articleForm.addEventListener('submit', handleArticleFormSubmit);
+            }
+            
+            // Attach form listener for the hero settings
+            const heroForm = document.getElementById('hero-form');
+            if(heroForm) {
+                heroForm.addEventListener('submit', handleHeroFormSubmit);
+            }
+        });
+    </script>
+
+</body>
+
+</html>
+

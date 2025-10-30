@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lawlane - เข้าสู่ระบบ / ลงทะเบียนทนายความ</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+          theme: {
+            extend: {
+              colors: {
+                lawlane: {
+                  50: '#e6eff4', 100: '#cce3ed', 200: '#99c5d7',
+                  300: '#66a8c2', 500: '#003e61', 600: '#003655',
+                  700: '#002a42', 800: '#001f30',
+                },
+              },
+            },
+          },
+        };
+    </script>
+    <!-- Inter & Noto Sans Thai Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=inter:wght@400;500;600;700;800&family=noto+sans+thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', 'Noto Sans Thai', sans-serif; }
+        /* Loading Spinner */
+        .loader {
+            border: 4px solid #f3f3f3; border-top: 4px solid #003655;
+            border-radius: 50%; width: 24px; height: 24px;
+            animation: spin 1s linear infinite; margin: 0 auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* Custom basic styles for file input */
+        input[type="file"] {
+             @apply block w-full text-sm text-gray-500 border-2 border-gray-200 rounded-xl
+                    file:mr-4 file:py-3 file:px-5 file:rounded-l-xl file:border-0
+                    file:text-sm file:font-semibold
+                    file:bg-lawlane-50 file:text-lawlane-700
+                    hover:file:bg-lawlane-100 cursor-pointer;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Main Container (2-Column Wrapper) -->
+    <div class="w-full max-w-4xl flex bg-white rounded-3xl shadow-2xl overflow-hidden">
+
+        <!-- UPDATED: Welcome Panel (Left Side) - Added gradient -->
+        <div class="hidden md:flex md:w-1/2 bg-gradient-to-br from-lawlane-600 to-lawlane-800 p-12 text-white flex-col justify-center space-y-6">
+            
+            <h2 class="text-4xl font-extrabold">เข้าร่วมเป็นทนายกับ Lawlane</h2>
+            <p class="text-lg text-lawlane-100">
+                ขยายฐานลูกค้าและเข้าถึงผู้ที่ต้องการความช่วยเหลือทางกฎหมายได้ง่ายขึ้นผ่านแพลตฟอร์มของเรา
+            </p>
+            <ul class="space-y-4 text-lawlane-100">
+                <li class="flex items-start">
+                    <!-- UPDATED: Chevron Icon -->
+                    <svg class="w-6 h-6 text-lawlane-300 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                    <span><strong>เข้าถึงลูกค้ารายใหม่:</strong> ค้นพบโดยผู้ใช้หลายพันคนที่กำลังมองหาคำปรึกษา</span>
+                </li>
+                <li class="flex items-start">
+                    <!-- UPDATED: Chevron Icon -->
+                    <svg class="w-6 h-6 text-lawlane-300 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                    <span><strong>ระบบ VDO Call & นัดหมาย:</strong> ให้คำปรึกษาออนไลน์และจัดการตารางเวลาอย่างมีประสิทธิภาพ</span>
+                </li>
+                <li class="flex items-start">
+                    <!-- UPDATED: Chevron Icon -->
+                    <svg class="w-6 h-6 text-lawlane-300 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                    <span><strong>สร้างโปรไฟล์ที่น่าเชื่อถือ:</strong> แสดงความเชี่ยวชาญและผลงานของคุณเพื่อสร้างความมั่นใจ</span>
+                </li>
+                 <li class="flex items-start">
+                    <!-- UPDATED: Chevron Icon -->
+                    <svg class="w-6 h-6 text-lawlane-300 mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                    </svg>
+                    <span><strong>เครื่องมือที่ปลอดภัย:</strong> ทำงานบนแพลตฟอร์มที่ได้มาตรฐานและเก็บข้อมูลเป็นความลับ</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Auth Panel (Right Side) -->
+        <div class="w-full md:w-1/2 p-8 md:p-12 overflow-y-auto" style="max-height: 95vh;">
+
+            <!-- UPDATED: Logo with SVG icon -->
+            <div class="flex items-center justify-center mb-2">
+                
+    <img src="pic/lawlane.png" alt="Lawlane Logo" class="h-16 mr-0"><h1>Lawlane</h1>
+            </div>
+            <p class="text-center text-gray-500 font-medium mb-8">สำหรับทนายความ</p>
+
+            <!-- LOGIN VIEW CONTAINER - Initially Visible -->
+            <div id="lawyer-login-view">
+                 <h2 class="text-3xl font-extrabold text-center text-gray-900 mb-8">เข้าสู่ระบบ (ทนาย)</h2>
+                 <form id="lawyer-login-form" class="space-y-6">
+                    <div>
+                        <label for="lawyer-login-email" class="block text-sm font-medium text-gray-700 mb-2">อีเมลทนายความ</label>
+                        <input type="email" id="lawyer-login-email" name="lawyer-login-email" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="lawyer@example.com">
+                    </div>
+                    <div>
+                        <label for="lawyer-login-password" class="block text-sm font-medium text-gray-700 mb-2">รหัสผ่าน</label>
+                        <input type="password" id="lawyer-login-password" name="lawyer-login-password" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="••••••••">
+                    </div>
+                    <!-- UPDATED: Button with chevron icon -->
+                    <button type="submit" class="w-full px-8 py-4 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300 transform hover:scale-[1.02] disabled:opacity-50 h-[60px] flex items-center justify-center focus:outline-none focus:ring-4 focus:ring-lawlane-300">
+                        <span class="mr-2">เข้าสู่ระบบทนาย</span>
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+                    </button>
+                </form>
+                <p class="text-center text-gray-600 mt-6">
+                    ยังไม่มีบัญชีทนาย?
+                    <button type="button" onclick="showLawyerView('register')" class="font-medium text-lawlane-600 hover:text-lawlane-800 hover:underline">ลงทะเบียนที่นี่</button>
+                </p>
+            </div>
+
+            <!-- REGISTER VIEW CONTAINER - Initially Hidden -->
+            <div id="lawyer-register-view" class="hidden">
+                <h2 class="text-3xl font-extrabold text-center text-gray-900 mb-8">ลงทะเบียน (ทนาย)</h2>
+                <p class="text-center text-gray-600 mb-6 text-sm">กรุณากรอกข้อมูลเพื่อส่งใบสมัครเข้าร่วม Lawlane ทีมงานจะตรวจสอบและติดต่อกลับเพื่อยืนยันตัวตน (ระบบจำลอง)</p>
+                
+                <form id="lawyer-register-form" class="space-y-5">
+                    
+                    <!-- Personal Info Group -->
+                    <fieldset class="space-y-5">
+                        <legend class="text-lg font-semibold text-gray-900 mb-3 pb-2 border-b-2 border-lawlane-100">ข้อมูลส่วนตัว</legend>
+                        <div>
+                            <label for="lawyer-reg-name" class="block text-sm font-medium text-gray-700 mb-2">ชื่อ-นามสกุล (ตามใบอนุญาต)</label>
+                            <input type="text" id="lawyer-reg-name" name="lawyer-reg-name" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="นาย/นาง/น.ส. สมชาย ใจดี">
+                        </div>
+                        <div>
+                            <label for="lawyer-reg-phone" class="block text-sm font-medium text-gray-700 mb-2">เบอร์โทรศัพท์ติดต่อ</label>
+                            <input type="tel" id="lawyer-reg-phone" name="lawyer-reg-phone" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="081-234-5678">
+                        </div>
+                    </fieldset>
+
+                    <!-- Auth Info Group -->
+                    <fieldset class="space-y-5 pt-4">
+                        <legend class="text-lg font-semibold text-gray-900 mb-3 pb-2 border-b-2 border-lawlane-100">ข้อมูลบัญชี</legend>
+                        <div>
+                            <label for="lawyer-reg-email" class="block text-sm font-medium text-gray-700 mb-2">อีเมล (สำหรับเข้าสู่ระบบ)</label>
+                            <input type="email" id="lawyer-reg-email" name="lawyer-reg-email" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="example@gmail.com">
+                        </div>
+                        <div>
+                            <label for="lawyer-reg-password" class="block text-sm font-medium text-gray-700 mb-2">ตั้งรหัสผ่าน</label>
+                            <input type="password" id="lawyer-reg-password" name="lawyer-reg-password" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="อย่างน้อย 6 ตัวอักษร">
+                        </div>
+                    </fieldset>
+
+                    <!-- Professional Info Group -->
+                    <fieldset class="space-y-5 pt-4">
+                        <legend class="text-lg font-semibold text-gray-900 mb-3 pb-2 border-b-2 border-lawlane-100">ข้อมูลวิชาชีพ</legend>
+                        <div>
+                            <label for="lawyer-reg-bar-id" class="block text-sm font-medium text-gray-700 mb-2">เลขที่ใบอนุญาตว่าความ (กท.)</label>
+                            <input type="text" id="lawyer-reg-bar-id" name="lawyer-reg-bar-id" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น 1234/2550">
+                        </div>
+                        <div>
+                            <label for="lawyer-reg-experience" class="block text-sm font-medium text-gray-700 mb-2">จำนวนปีประสบการณ์</label>
+                            <input type="number" id="lawyer-reg-experience" name="lawyer-reg-experience" min="0" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น 5">
+                        </div>
+                        <div>
+                            <label for="lawyer-reg-education" class="block text-sm font-medium text-gray-700 mb-2">การศึกษาสูงสุด (ด้านกฎหมาย)</label>
+
+                            <input type="text" id="lawyer-reg-education" name="lawyer-reg-education" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น น.บ. มหาวิทยาลัยธรรมศาสตร์">
+                        </div>
+                        <div>
+                            <label for="lawyer-reg-office-address" class="block text-sm font-medium text-gray-700 mb-2">ที่อยู่สำนักงาน (สำหรับออกใบเสร็จ)</label>
+                            <textarea id="lawyer-reg-office-address" name="lawyer-reg-office-address" rows="3" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เลขที่, อาคาร, ถนน, ..."></textarea>
+                        </div>
+                        <div>
+                            <label for="lawyer-reg-specialty" class="block text-sm font-medium text-gray-700 mb-2">ความเชี่ยวชาญหลัก</label>
+                            <select id="lawyer-reg-specialty" name="lawyer-reg-specialty" required class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none bg-white">
+                                <option value="">-- เลือกความเชี่ยวชาญ --</option>
+                                <option value="ครอบครัว">ครอบครัวและมรดก</option>
+                                <option value="แพ่งและสัญญา">แพ่งและสัญญา</option>
+                                <option value="ที่ดิน">ที่ดิน</option>
+                                <option value="อาญา">อาญา</option>
+                                <option value="แรงงาน">แรงงาน</option>
+                                <option value="ธุรกิจ">ธุรกิจ</option>
+                                <option value="ล้มละลาย">ล้มละลาย</option>
+                                <option value="ทรัพย์สินทางปัญญา">ทรัพย์สินทางปัญญา</option>
+                                <option value="ภาษี">ภาษี</option>
+                                <option value="ปกครอง">ปกครอง</option>
+                            </select>
+                        </div>
+                    </fieldset>
+
+                    <!-- File Upload Group -->
+                    <fieldset class="space-y-5 pt-4">
+                        <legend class="text-lg font-semibold text-gray-900 mb-3 pb-2 border-b-2 border-lawlane-100">เอกสารยืนยันตัวตน</legend>
+                        <p class="text-xs text-gray-500 -mt-2">อัปโหลดไฟล์ (PDF, JPG, PNG) ขนาดไม่เกิน 5MB (การอัปโหลดเป็นเพียงการจำลอง)</p>
+                        <div>
+                            <label for="lawyer-reg-bar-certificate" class="block text-sm font-medium text-gray-700 mb-2">สำเนาใบอนุญาตว่าความ (พร้อมรับรองสำเนา)</label>
+                            <input type="file" id="lawyer-reg-bar-certificate" name="lawyer-reg-bar-certificate" required class="w-full" accept=".pdf,.jpg,.jpeg,.png">
+                        </div>
+                        <div>
+                            <label for="lawyer-reg-id-card" class="block text-sm font-medium text-gray-700 mb-2">สำเนาบัตรประชาชน (พร้อมรับรองสำเนา)</label>
+<div>
+                            <label for="lawyer-reg-id-card" class="block text-sm font-medium text-gray-700 mb-2">สำเนาบัตรประชาชน (พร้อมรับรองสำเนา)</label>
+                            <input type="file" id="lawyer-reg-id-card" name="lawyer-reg-id-card" required class="w-full" accept=".pdf,.jpg,.jpeg,.png">
+                        </div>
+                    </fieldset>
+
+                    <!-- UPDATED: Button with chevron icon -->
+                    <button type="submit" class="w-full px-8 py-4 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300 transform hover:scale-[1.02] disabled:opacity-50 h-[60px] flex items-center justify-center !mt-8 focus:outline-none focus:ring-4 focus:ring-lawlane-300">
+                        <span class="mr-2">ส่งใบสมัคร</span>
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+                    </button>
+                </form>
+                <p class="text-center text-gray-600 mt-6">
+                    มีบัญชีทนายอยู่แล้ว?
+                    <button type="button" onclick="showLawyerView('login')" class="font-medium text-lawlane-600 hover:text-lawlane-800 hover:underline">เข้าสู่ระบบที่นี่</button>
+                </p>
+            </div>
+
+            <!-- Links to other parts -->
+            <div class="mt-8 pt-6 border-t border-gray-200 text-center text-sm">
+                <a href="lawyer-Dashboard.html" class="text-gray-500 hover:text-lawlane-700 transition">Lawyer Dashboard</a>
+                <span class="mx-2 text-gray-300">|</span>
+                <a href="index.html"  class="text-gray-500 hover:text-lawlane-700 transition">กลับสู่หน้าหลัก</a>
+            </div>
+
+        </div> <!-- End of Auth Panel (Right) -->
+
+    </div> <!-- End of Main Container (2-Column Wrapper) -->
+
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] space-y-3"></div>
+
+    <!-- JavaScript Module -->
+    <script type="module">
+        // --- Firebase Imports (Only Auth needed for simulation) ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        // Import Firestore related functions if you plan to save lawyer applications later
+        // import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        // Import Storage functions when ready to upload files
+        // import { getStorage, ref, uploadBytes } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+        // --- View References ---
+        const lawyerLoginView = document.getElementById('lawyer-login-view');
+        const lawyerRegisterView = document.getElementById('lawyer-register-view');
+        const lawyerLoginForm = document.getElementById('lawyer-login-form');
+        const lawyerRegisterForm = document.getElementById('lawyer-register-form');
+
+        // --- Firebase Globals (Optional for simulation, but good practice) ---
+        let app, auth; // db, storage;
+
+        // --- Config ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id'; // Keep for consistency
+        const firebaseConfigJson = typeof __firebase_config !== 'undefined' ? __firebase_config : '{}';
+        let firebaseConfig = {};
+        try { firebaseConfig = JSON.parse(firebaseConfigJson); } catch (e) { console.error("Failed to parse Firebase config:", e); }
+
+        // --- UTILITY FUNCTIONS ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            let bgColor, textColor, icon;
+            // ... (Toast styling logic - same as client_auth.html) ...
+             if (type === 'error') {
+                bgColor = 'bg-red-500'; textColor = 'text-white';
+                icon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>';
+            } else if (type === 'info') {
+                bgColor = 'bg-lawlane-500'; textColor = 'text-white';
+                icon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>';
+            } else {
+                bgColor = 'bg-green-500'; textColor = 'text-white';
+                icon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>';
+            }
+
+            toast.className = `relative flex items-center p-4 rounded-lg shadow-lg transform translate-x-10 opacity-0 transition-all duration-300 ease-in-out ${bgColor} ${textColor}`;
+            toast.innerHTML = `<span class="mr-3">${icon}</span><span>${message}</span><button class="absolute top-1 right-2 text-lg opacity-70 hover:opacity-100" onclick="this.parentElement.remove()">&times;</button>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('translate-x-10', 'opacity-0'); }, 10);
+            setTimeout(() => {
+                toast.classList.add('translate-x-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function showLawyerView(viewId) {
+            lawyerLoginView.classList.toggle('hidden', viewId !== 'login');
+            lawyerRegisterView.classList.toggle('hidden', viewId !== 'register');
+        }
+
+        // --- FORM EVENT LISTENERS (Simulation) ---
+        lawyerLoginForm?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = lawyerLoginForm['lawyer-login-email'].value;
+            // const password = lawyerLoginForm['lawyer-login-password'].value; // Password not used in simulation
+            const button = lawyerLoginForm.querySelector('button[type="submit"]');
+            button.disabled = true;
+            button.innerHTML = '<div class="loader"></div>';
+
+            // --- MOCK LAWYER LOGIN ---
+            setTimeout(() => {
+                console.log(`Lawyer Login Simulated for: ${email}`);
+                showToast(`เข้าสู่ระบบทนายสำเร็จ (จำลอง)! ยินดีต้อนรับ ${email.split('@')[0]}`, 'success');
+                // Redirect to a placeholder lawyer portal/dashboard (or back to main site)
+                 setTimeout(() => { 
+                    showToast('เข้าสู่ระบบสำเร็จ! (จะพาไปหน้าแดชบอร์ดทนาย)', 'info'); 
+                    // window.location.href = '/lawyer-dashboard.html'; // Real redirect
+                }, 1000);
+                // Reset button if staying on page, but usually redirect happens
+                 // button.disabled = false;
+                 // UPDATED: Reset button HTML to include icon
+                 // button.innerHTML = '<span class="mr-2">เข้าสู่ระบบทนาย</span><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>';
+            }, 1500);
+        });
+
+        // UPDATED: Submit listener with new fields and validation
+        lawyerRegisterForm?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Get all form data
+            const formData = {
+                name: lawyerRegisterForm['lawyer-reg-name'].value,
+                phone: lawyerRegisterForm['lawyer-reg-phone'].value,
+                email: lawyerRegisterForm['lawyer-reg-email'].value,
+                password: lawyerRegisterForm['lawyer-reg-password'].value,
+                barId: lawyerRegisterForm['lawyer-reg-bar-id'].value,
+                experience: lawyerRegisterForm['lawyer-reg-experience'].value,
+                education: lawyerRegisterForm['lawyer-reg-education'].value,
+                address: lawyerRegisterForm['lawyer-reg-office-address'].value,
+                specialty: lawyerRegisterForm['lawyer-reg-specialty'].value,
+                barCertificateFile: lawyerRegisterForm['lawyer-reg-bar-certificate'].files[0],
+                idCardFile: lawyerRegisterForm['lawyer-reg-id-card'].files[0]
+            };
+            
+            const button = lawyerRegisterForm.querySelector('button[type="submit"]');
+
+            // --- Validation ---
+            if (formData.password.length < 6) {
+                 showToast('รหัสผ่านต้องมีความยาวอย่างน้อย 6 ตัวอักษร', 'error');
+                 return;
+            }
+             if (!formData.name || !formData.phone || !formData.barId || !formData.experience || !formData.education || !formData.address) {
+                 showToast('กรุณากรอกข้อมูลวิชาชีพให้ครบถ้วน', 'error');
+                 return;
+             }
+             if (!formData.specialty) {
+                 showToast('กรุณาเลือกความเชี่ยวชาญหลัก', 'error');
+                 return;
+             }
+             if (!formData.barCertificateFile || !formData.idCardFile) {
+                 showToast('กรุณาอัปโหลดเอกสารยืนยันตัวตนให้ครบถ้วน', 'error');
+                 return;
+             }
+             // Simple file size check (e.g., 5MB)
+             const maxSize = 5 * 1024 * 1024;
+             if (formData.barCertificateFile.size > maxSize || formData.idCardFile.size > maxSize) {
+                 showToast('ไฟล์ต้องมีขนาดไม่เกิน 5MB', 'error');
+                 return;
+             }
+
+            button.disabled = true;
+            button.innerHTML = '<div class="loader"></div>';
+
+            // --- MOCK LAWYER REGISTRATION & UPLOAD ---
+            // In a real app:
+            // 1. Create user with email/password (maybe in a separate 'lawyers' collection or use custom claims)
+            // 2. Upload barCertificateFile to Firebase Storage (e.g., `lawyer-applications/${userId}/bar_cert.pdf`)
+            // 3. Upload idCardFile to Firebase Storage (e.g., `lawyer-applications/${userId}/id_card.pdf`)
+            // 4. Get the download URLs for both files
+            // 5. Save application data (formData) including the download URLs to Firestore for admin review
+            
+            setTimeout(() => {
+                console.log(`Lawyer Registration Submitted:`);
+                console.log({
+                    ...formData,
+                    barCertificateFile: formData.barCertificateFile.name, // Log only name
+                    idCardFile: formData.idCardFile.name // Log only name
+                });
+                
+                showToast('ส่งใบสมัครสำเร็จ! ทีมงานจะตรวจสอบและติดต่อกลับ (จำลอง)', 'success');
+                
+                showLawyerView('login'); // Go back to login after application
+                lawyerRegisterForm.reset(); // Clear the form
+                button.disabled = false;
+                // UPDATED: Reset button HTML to include icon
+                button.innerHTML = '<span class="mr-2">ส่งใบสมัคร</span><svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>';
+            }, 2500); // Increased time slightly for "upload"
+        });
+
+        // --- INITIALIZATION ---
+        function initLawyerAuth() {
+            // Initialize Firebase (optional for simulation, but keeps structure)
+            try {
+                if (firebaseConfig && Object.keys(firebaseConfig).length > 0) {
+                    app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    // db = getFirestore(app); // Initialize if saving applications
+                    // storage = getStorage(app); // Initialize for file uploads
+                } else {
+                    console.warn("Firebase Config missing. Using simulation only.");
+                }
+            } catch (e) {
+                console.error("Firebase Initialization Error:", e);
+                showToast("เกิดข้อผิดพลาดในการเริ่มต้นระบบ", "error");
+            }
+             // Expose showLawyerView globally
+            window.showLawyerView = showLawyerView;
+            // Expose showToast globally for HTML onclick
+            window.showToast = showToast;
+        }
+
+        initLawyerAuth(); // Run the initialization
+
+    </script>
+
+</body>
+</html>
+

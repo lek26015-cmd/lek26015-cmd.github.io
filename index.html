@@ -1,0 +1,2854 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lawlane - ตลาดทนายความออนไลน์</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind Configuration for new primary color #003655 (Lawlane) -->
+    <script>
+        tailwind.config = {
+          theme: {
+            extend: {
+              colors: {
+                lawlane: {
+                  50: '#e6eff4', // Lightest background (for original blue-50)
+                  100: '#cce3ed', // Light background (for original blue-100)
+                  200: '#99c5d7', // Light accent (for original blue-200)
+                  300: '#66a8c2', // Border/Accent (for original blue-300, text-blue-100 contrast)
+                  500: '#003e61', // Focus ring (for original blue-500)
+                  600: '#003655', // Primary Core: #003655 (for original blue-600)
+                  700: '#002a42', // Darker text/hover (for original blue-700)
+                  800: '#001f30', // Gradient end (for original blue-800)
+                },
+              },
+            },
+          },
+        };
+    </script>
+    
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=inter:wght@400;500;600;700;800&family=noto+sans+thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Base font settings */
+        body {
+            font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Thai text specific */
+        h1, h2, h3, h4, h5, h6, p, a, span, div, button, label, input, textarea, select {
+            font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Loading Spinner */
+        .loader {
+            border: 4px solid #f3f3f3; /* Light grey */
+            border-top: 4px solid #003655; /* Blue (Now Lawlane Primary) */
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* File input custom styles */
+        .file-drop-area {
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .file-drop-area.drag-over {
+            background-color: #eff6ff;
+            border-color: #3b82f6; /* Keeping original blue for drag over as an accent */
+        }
+        
+        /* Star Rating */
+        .star-rating {
+            display: inline-flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+        }
+        .star-rating input[type="radio"] {
+            display: none;
+        }
+        .star-rating label {
+            font-size: 2rem;
+            color: #d1d5db; /* Gray */
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .star-rating input[type="radio"]:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: #f59e0b; /* Amber */
+        }
+
+        /* New Animation for Chat Bubble */
+        @keyframes pulse-ring {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 54, 85, 0.7); /* lawlane-600 at 70% opacity */
+            }
+            70% {
+                box-shadow: 0 0 0 12px rgba(0, 54, 85, 0); /* lawlane-600 fading out */
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 54, 85, 0);
+            }
+        }
+        
+        #chat-bubble-button {
+            /* This applies the pulsing ring animation */
+            animation: pulse-ring 2s infinite;
+        }
+
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+               <a href="#" onclick="return loadView('marketplace')" class="flex items-center text-3xl font-extrabold text-lawlane-600">
+    <img src="pic/lawlane.png" alt="Lawlane Logo" class="h-16 mr-0">
+    Lawlane
+</a>
+
+                <!-- Desktop Search Bar -->
+                <div class="hidden md:flex flex-grow max-w-xl mx-8">
+                    <div class="relative w-full">
+                        <input type="search" id="main-search-input" placeholder="ค้นหาทนาย, ความเชี่ยวชาญ, หรือปัญหา..." class="w-full px-5 py-3 rounded-full bg-gray-100 border-2 border-transparent focus:bg-white focus:border-lawlane-500 transition outline-none">
+                        <button onclick="return loadView('search-results')" class="absolute right-0 top-0 mt-2 mr-2 p-2 rounded-full bg-lawlane-600 text-white hover:bg-lawlane-700 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#" onclick="return loadView('marketplace')" class="text-gray-600 hover:text-lawlane-600 font-medium transition">หน้าแรก</a>
+                    <a href="#" onclick="return loadView('services')" class="text-gray-600 hover:text-lawlane-600 font-medium transition">บริการ</a>
+                    <a href="#" onclick="return loadView('article-list')" class="text-gray-600 hover:text-lawlane-600 font-medium transition">บทความ</a>
+                    <a href="Client-Dashboard.html" class="text-gray-600 hover:text-lawlane-600 font-medium transition">เข้าสู่ระบบ</a>
+                    <a href="Lawyer-login.html" class="text-gray-600 hover:text-lawlane-600 font-medium transition">เข้าสู่ระบบทนาย</a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-toggle" class="text-gray-700 hover:text-lawlane-600 focus:outline-none">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar (Appears on mobile) -->
+            <div class="md:hidden mt-4">
+                <div class="relative w-full">
+                    <input type="search" id="mobile-search-input" placeholder="ค้นหาทนาย..." class="w-full px-5 py-3 rounded-full bg-gray-100 border-2 border-transparent focus:bg-white focus:border-lawlane-500 transition outline-none">
+                    <button onclick="return loadView('search-results')" class="absolute right-0 top-0 mt-2 mr-2 p-2 rounded-full bg-lawlane-600 text-white hover:bg-lawlane-700 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Menu (Hidden by default) -->
+            <div id="mobile-menu" class="hidden md:hidden mt-4 space-y-3">
+                <a href="#" onclick="return loadView('marketplace')" class="block px-4 py-2 rounded-lg bg-gray-50 text-gray-700 hover:bg-lawlane-100 hover:text-lawlane-600 font-medium transition">หน้าแรก</a>
+                <a href="#" onclick="return loadView('services')" class="block px-4 py-2 rounded-lg bg-gray-50 text-gray-700 hover:bg-lawlane-100 hover:text-lawlane-600 font-medium transition">บริการ</a>
+                <a href="#" onclick="return loadView('article-list')" class="block px-4 py-2 rounded-lg bg-gray-50 text-gray-700 hover:bg-lawlane-100 hover:text-lawlane-600 font-medium transition">บทความ</a>
+                <a href="#" id="mobile-login-button" onclick="return loadView('login')" class="block px-4 py-2 rounded-lg bg-gray-50 text-gray-700 hover:bg-lawlane-100 hover:text-lawlane-600 font-medium transition">เข้าสู่ระบบ</a>
+                <a href="#" id="mobile-register-button" onclick="return loadView('register')" class="block px-4 py-2 rounded-lg bg-gray-50 text-gray-700 hover:bg-lawlane-100 hover:text-lawlane-600 font-medium transition">ลงทะเบียน</a>
+                <a href="#" id="mobile-logout-button" onclick="return handleLogout()" class="hidden block px-4 py-2 rounded-lg bg-gray-50 text-red-600 hover:bg-red-100 font-medium transition">ออกจากระบบ</a>
+                <a href="#" onclick="return loadView('lawyer-portal')" class="block px-4 py-2 rounded-lg bg-lawlane-100 text-lawlane-700 hover:bg-lawlane-200 font-semibold transition">
+                    สำหรับทนายความ
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <!-- This container will hold different "views" for our SPA -->
+    <!-- UPDATED: Removed default padding (py-8 md:py-12) to allow full-width hero -->
+    <main>
+        
+        <!-- 1. MARKETPLACE VIEW (Homepage) - Initially Visible -->
+        <!-- UPDATED: Added padding-bottom (pb-8 md:pb-12) here, which was originally on <main> -->
+        <div id="marketplace-view" class="pb-8 md:pb-12">
+            <!-- Hero Section -->
+            <!-- UPDATED: Removed mb-12. Added z-10 to establish stacking context -->
+            <section id="hero" class="relative z-10 bg-gradient-to-r from-lawlane-600 to-lawlane-800 text-white py-16 md:py-24 shadow-2xl overflow-hidden">
+                <div class="absolute inset-0 bg-opacity-10 bg-white backdrop-blur-sm" style="clip-path: circle(50% at 90% 10%); opacity: 0.5;"></div>
+                <!-- UPDATED: Changed z-20 to z-30 to ensure buttons are above the overlapping AI card (z-20) -->
+                <div class="relative z-30 container mx-auto px-4 sm:px-6 lg:px-8">
+                    <h1 class="text-4xl md:text-6xl font-extrabold mb-4 leading-tight">
+                        ค้นหาทนายความ... ที่ใช่สำหรับคุณ
+                    </h1>
+                    <p class="text-xl md:text-2xl text-lawlane-300 mb-8 max-w-3xl">
+                        Lawlane คือตลาดกลางทนายความออนไลน์ที่เชื่อมต่อคุณกับผู้เชี่ยวชาญกฎหมายทั่วประเทศ
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button onclick="return loadView('search-results')" class="px-8 py-4 bg-white text-lawlane-700 font-bold rounded-full shadow-lg hover:bg-gray-100 transition duration-300 transform hover:scale-105">
+                            ดูรายชื่อทนายทั้งหมด
+                        </button>
+                        <button onclick="return loadView('services')" class="px-8 py-4 bg-transparent border-2 border-lawlane-300 text-white font-bold rounded-full hover:bg-white hover:bg-opacity-20 transition duration-300">
+                            ดูบริการของเรา
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Selector Section -->
+            <!-- UPDATED: Made card even smaller. Reduced padding, font sizes, textarea rows, button padding, and overlap margin. -->
+            <section id="ai-selector" class="relative z-20 bg-white p-4 rounded-3xl shadow-2xl mb-12 container mx-auto px-4 sm:px-6 lg:px-8 mt-[-2.5rem] md:mt-[-4rem]">
+                <h2 class="text-xl font-bold text-center text-lawlane-800 mb-2">
+                    ไม่แน่ใจว่าต้องการทนายด้านไหน?
+                </h2>
+                <p class="text-sm text-gray-600 text-center mb-4">
+                    ให้ AI ช่วยวิเคราะห์ปัญหาเบื้องต้นและแนะนำทนายที่ตรงจุด
+                </p>
+                <div class="max-w-2xl mx-auto">
+                    <textarea id="ai-lawyer-prompt" rows="2" class="w-full p-3 rounded-2xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="อธิบายปัญหาของคุณที่นี่ เช่น 'โดนโกงแชร์', 'ต้องการจดทะเบียนบริษัท', 'ปัญหาที่ดินกับเพื่อนบ้าน'"></textarea>
+                    <button id="ai-search-button" onclick="findLawyerWithAI()" class="w-full mt-3 px-6 py-3 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300 transform hover:scale-[1.02]">
+                        วิเคราะห์และแนะนำทนายความ
+                    </button>
+                </div>
+            </section>
+
+            <!-- SECTION: CTA for Document Review Service -->
+            <section id="cta-doc-review" class="bg-lawlane-50 p-6 md:p-8 rounded-3xl shadow-lg mb-12 border-2 border-lawlane-300 container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+                    <div class="flex-grow">
+                        <h3 class="text-3xl font-bold text-lawlane-800 mb-2">
+                            📝 ต้องการร่างสัญญา หรือตรวจสอบเอกสาร?
+                        </h3>
+                        <p class="text-gray-700 text-lg">
+                            อย่าเซ็นเอกสารสำคัญโดยไม่มั่นใจ ให้ทนายผู้เชี่ยวชาญของเราช่วยตรวจสอบความถูกต้อง
+                        </p>
+                    </div>
+                    <div class="mt-6 md:mt-0 md:ml-6 flex-shrink-0">
+                        <button onclick="return loadView('document-review')" class="px-8 py-3 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300 transform hover:scale-105">
+                            ดูบริการร่าง/ตรวจสอบเอกสาร
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Categorized Lawyer Recommendations -->
+            <section id="featured-lawyers" class="mb-12 container mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Category 1: ครอบครัวและมรดก -->
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-900">ครอบครัวและมรดก</h2>
+                    <a href="#" onclick="return loadView('search-results')" class="text-lawlane-600 font-medium hover:underline">ดูทั้งหมด</a>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-10">
+                    <!-- Lawyer Card 1 -->
+                    <div class="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 overflow-hidden border border-gray-100 flex flex-col">
+                        <div class="h-48 bg-purple-100 flex items-center justify-center rounded-t-2xl border-b-4 border-purple-300">
+                            <!-- Replaced img with SVG icon -->
+                            <div class="w-32 h-32 rounded-full border-4 border-white shadow-lg bg-white flex items-center justify-center">
+                                <svg class="w-20 h-20 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0 0l-6 2m6-2v7m0 0v5.5A2.5 2.5 0 009.5 22h5a2.5 2.5 0 002.5-2.5V14m-5-7z"></path></svg>
+                            </div>
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-1">ทนายอารียา ช.</h3>
+                            <p class="text-purple-700 font-semibold mb-3">เชี่ยวชาญคดีครอบครัวและมรดก</p>
+                            <p class="text-gray-600 mb-4 text-sm flex-grow">"ประสบการณ์กว่า 10 ปีในการจัดการเรื่องพินัยกรรม การหย่าร้าง และการแบ่งสินสมรส"</p>
+                            <div class="flex items-center mb-4">
+                                <span class="text-yellow-500">★★★★★</span>
+                                <span class="text-gray-500 ml-2">(12 รีวิว)</span>
+                            </div>
+                            <button onclick="return loadView('lawyer-profile', 1001)" class="w-full mt-auto px-6 py-3 bg-purple-600 text-white font-bold rounded-full shadow-lg hover:bg-purple-700 transition duration-300 transform hover:scale-105">
+                                ปรึกษา
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Lawyer Card 2 -->
+                    <div class="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 overflow-hidden border border-gray-100 flex flex-col">
+                        <div class="h-48 bg-purple-100 flex items-center justify-center rounded-t-2xl border-b-4 border-purple-300">
+                            <!-- Replaced img with SVG icon -->
+                            <div class="w-32 h-32 rounded-full border-4 border-white shadow-lg bg-white flex items-center justify-center">
+                                <svg class="w-20 h-20 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0 0l-6 2m6-2v7m0 0v5.5A2.5 2.5 0 009.5 22h5a2.5 2.5 0 002.5-2.5V14m-5-7z"></path></svg>
+                            </div>
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-1">ทนายสมชาย ก.</h3>
+                            <p class="text-purple-700 font-semibold mb-3">เชี่ยวชาญคดีมรดก</p>
+                            <p class="text-gray-600 mb-4 text-sm flex-grow">"รับจัดการผู้จัดการมรดก และคดีฟ้องร้องแบ่งมรดกที่ซับซ้อน ยินดีให้คำปรึกษาครับ"</p>
+                            <div class="flex items-center mb-4">
+                                <span class="text-yellow-500">★★★★☆</span>
+                                <span class="text-gray-500 ml-2">(8 รีวิว)</span>
+                            </div>
+                            <button onclick="return loadView('lawyer-profile', 1002)" class="w-full mt-auto px-6 py-3 bg-purple-600 text-white font-bold rounded-full shadow-lg hover:bg-purple-700 transition duration-300 transform hover:scale-105">
+                                ปรึกษา
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Lawyer Card 3 -->
+                    <div class="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 overflow-hidden border border-gray-100 flex flex-col">
+                        <div class="h-48 bg-purple-100 flex items-center justify-center rounded-t-2xl border-b-4 border-purple-300">
+                           <!-- Replaced img with SVG icon -->
+                           <div class="w-32 h-32 rounded-full border-4 border-white shadow-lg bg-white flex items-center justify-center">
+                                <svg class="w-20 h-20 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0 0l-6 2m6-2v7m0 0v5.5A2.5 2.5 0 009.5 22h5a2.5 2.5 0 002.5-2.5V14m-5-7z"></path></svg>
+                            </div>
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-1">ทนายศิริพร ว.</h3>
+                            <p class="text-purple-700 font-semibold mb-3">เชี่ยวชาญคดีหย่าร้าง</p>
+                            <p class="text-gray-600 mb-4 text-sm flex-grow">"ทนายความหญิง เชี่ยวชาญด้านการเจรจาไกล่เกลี่ยคดีหย่าร้างและสิทธิเลี้ยงดูบุตร"</p>
+                            <div class="flex items-center mb-4">
+                                <span class="text-yellow-500">★★★★★</span>
+                                <span class="text-gray-500 ml-2">(19 รีวิว)</span>
+                            </div>
+                            <button onclick="return loadView('lawyer-profile', 1003)" class="w-full mt-auto px-6 py-3 bg-purple-600 text-white font-bold rounded-full shadow-lg hover:bg-purple-700 transition duration-300 transform hover:scale-105">
+                                ปรึกษา
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category 2: กฎหมายแพ่งและสัญญา -->
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-900">กฎหมายแพ่งและสัญญา</h2>
+                    <a href="#" onclick="return loadView('search-results')" class="text-lawlane-600 font-medium hover:underline">ดูทั้งหมด</a>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-10">
+                    <!-- Lawyer Card 4 -->
+                    <div class="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 overflow-hidden border border-gray-100 flex flex-col">
+                        <div class="h-48 bg-lawlane-100 flex items-center justify-center rounded-t-2xl border-b-4 border-lawlane-300">
+                           <!-- Replaced img with SVG icon -->
+                           <div class="w-32 h-32 rounded-full border-4 border-white shadow-lg bg-white flex items-center justify-center">
+                                <svg class="w-20 h-20 text-lawlane-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0 0l-6 2m6-2v7m0 0v5.5A2.5 2.5 0 009.5 22h5a2.5 2.5 0 002.5-2.5V14m-5-7z"></path></svg>
+                            </div>
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-1">ทนายวิโรจน์ ส.</h3>
+                            <p class="text-lawlane-700 font-semibold mb-3">เชี่ยวชาญกฎหมายแพ่งและสัญญา</p>
+                            <p class="text-gray-600 mb-4 text-sm flex-grow">"รับปรึกษาคดีกู้ยืม, หนี้บัตรเครดิต, และร่างสัญญาทางธุรกิจทุกประเภท"</p>
+                            <div class="flex items-center mb-4">
+                                <span class="text-yellow-500">★★★★★</span>
+                                <span class="text-gray-500 ml-2">(25 รีวิว)</span>
+                            </div>
+                            <button onclick="return loadView('lawyer-profile', 1004)" class="w-full mt-auto px-6 py-3 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300 transform hover:scale-105">
+                                ปรึกษา
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Lawyer Card 5 -->
+                    <div class="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 overflow-hidden border border-gray-100 flex flex-col">
+                        <div class="h-48 bg-lawlane-100 flex items-center justify-center rounded-t-2xl border-b-4 border-lawlane-300">
+                           <!-- Replaced img with SVG icon -->
+                           <div class="w-32 h-32 rounded-full border-4 border-white shadow-lg bg-white flex items-center justify-center">
+                                <svg class="w-20 h-20 text-lawlane-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0 0l-6 2m6-2v7m0 0v5.5A2.5 2.5 0 009.5 22h5a2.5 2.5 0 002.5-2.5V14m-5-7z"></path></svg>
+                            </div>
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-1">ทนายปิติ ช.</h3>
+                            <p class="text-lawlane-700 font-semibold mb-3">เชี่ยวชาญคดีผู้บริโภค</p>
+                            <p class="text-gray-600 mb-4 text-sm flex-grow">"เชี่ยวชาญคดีฟ้องร้อง สคบ. การละเมิดสิทธิผู้บริโภค และการประกันภัย"</p>
+                            <div class="flex items-center mb-4">
+                                <span class="text-yellow-500">★★★★☆</span>
+                                <span class="text-gray-500 ml-2">(14 รีวิว)</span>
+                            </div>
+                            <button onclick="return loadView('lawyer-profile', 1005)" class="w-full mt-auto px-6 py-3 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300 transform hover:scale-105">
+                                ปรึกษา
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category 3: ที่ดินและอสังหาริมทรัพย์ -->
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-900">ที่ดินและอสังหาริมทรัพย์</h2>
+                    <a href="#" onclick="return loadView('search-results')" class="text-lawlane-600 font-medium hover:underline">ดูทั้งหมด</a>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Lawyer Card 6 -->
+                    <div class="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 overflow-hidden border border-gray-100 flex flex-col">
+                        <div class="h-48 bg-yellow-100 flex items-center justify-center rounded-t-2xl border-b-4 border-yellow-300">
+                            <!-- Replaced img with SVG icon -->
+                            <div class="w-32 h-32 rounded-full border-4 border-white shadow-lg bg-white flex items-center justify-center">
+                                <svg class="w-20 h-20 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0 0l-6 2m6-2v7m0 0v5.5A2.5 2.5 0 009.5 22h5a2.5 2.5 0 002.5-2.5V14m-5-7z"></path></svg>
+                            </div>
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-1">ทนายมานพ ป.</h3>
+                            <p class="text-yellow-700 font-semibold mb-3">เชี่ยวชาญคดีที่ดิน</p>
+                            <p class="text-gray-600 mb-4 text-sm flex-grow">"รับปรึกษาปัญหาข้อพิพาทที่ดิน, ภาระจำยอม, การซื้อขายอสังหาริมทรัพย์"</p>
+                            <div class="flex items-center mb-4">
+                                <span class="text-yellow-500">★★★★★</span>
+                                <span class="text-gray-500 ml-2">(31 รีวิว)</span>
+                            </div>
+                            <button onclick="return loadView('lawyer-profile', 1006)" class="w-full mt-auto px-6 py-3 bg-yellow-600 text-white font-bold rounded-full shadow-lg hover:bg-yellow-700 transition duration-300 transform hover:scale-105">
+                                ปรึกษา
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- SECTION: CTA for Business Registration Service -->
+            <section id="cta-biz-reg" class="bg-yellow-50 p-6 md:p-8 rounded-3xl shadow-lg mb-12 border-2 border-yellow-300 container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+                    <div class="flex-grow">
+                        <h3 class="text-3xl font-bold text-yellow-800 mb-2">
+                            🏢 เริ่มต้นธุรกิจใหม่? ให้เราช่วยจดทะเบียน
+                        </h3>
+                        <p class="text-gray-700 text-lg">
+                            บริการจดทะเบียนบริษัท ห้างหุ้นส่วน และเครื่องหมายการค้า ครบวงจร รวดเร็ว
+                        </p>
+                    </div>
+                    <div class="mt-6 md:mt-0 md:ml-6 flex-shrink-0">
+                        <button onclick="return loadView('biz-reg')" class="px-8 py-3 bg-yellow-600 text-white font-bold rounded-full shadow-lg hover:bg-yellow-700 transition duration-300 transform hover:scale-105">
+                            ดูบริการจดทะเบียนธุรกิจ
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: Featured Articles -->
+            <section id="featured-articles" class="mb-12 container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-900">บทความกฎหมายน่ารู้</h2>
+                    <a href="#" onclick="return loadView('article-list')" class="text-lawlane-600 font-medium hover:underline">อ่านบทความทั้งหมด</a>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Article Card 1 (Links to the existing article) -->
+                    <div class="group bg-white rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 overflow-hidden border border-gray-100 flex flex-col">
+                        <div class="h-48 bg-gray-100 rounded-t-2xl overflow-hidden">
+                            <!-- Replaced <p> with <img> -->
+                            <img src="https://placehold.co/600x400/003655/ffffff?text=Employment+Contract" alt="5 สิ่งที่ควรรู้ก่อนเซ็นสัญญาจ้างงาน" class="w-full h-full object-cover transition duration-300 group-hover:scale-105" onerror="this.src='https://placehold.co/600x400/cccccc/969696?text=Image+Error'">
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <span class="bg-lawlane-100 text-lawlane-800 text-xs font-medium px-2.5 py-0.5 rounded-full self-start mb-3">การจ้างงาน</span>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3 flex-grow">5 สิ่งที่ควรรู้ก่อนเซ็นสัญญาจ้างงาน</h3>
+                            <p class="text-gray-600 mb-4 text-sm">
+                                สัญญาจ้างงานเป็นเอกสารสำคัญ...
+                            </p>
+                            <button onclick="return loadView('article-detail', 101)" class="font-semibold text-lawlane-600 hover:text-lawlane-800 transition self-start">
+                                อ่านต่อ &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Article Card 2 (Placeholder) -->
+                    <div class="group bg-white rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 overflow-hidden border border-gray-100 flex flex-col">
+                        <div class="h-48 bg-gray-100 rounded-t-2xl overflow-hidden">
+                            <!-- Replaced <p> with <img> -->
+                            <img src="https://placehold.co/600x400/7e22ce/ffffff?text=Last+Will" alt="พินัยกรรมแบบเขียนเอง กับ แบบพิมพ์" class="w-full h-full object-cover transition duration-300 group-hover:scale-105" onerror="this.src='https://placehold.co/600x400/cccccc/969696?text=Image+Error'">
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded-full self-start mb-3">มรดก</span>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3 flex-grow">พินัยกรรมแบบเขียนเอง กับ แบบพิมพ์ แบบไหนดีกว่ากัน?</h3>
+                            <p class="text-gray-600 mb-4 text-sm">
+                                การทำพินัยกรรมเป็นเรื่องสำคัญ...
+                            </p>
+                            <button onclick="return loadView('article-detail', 102)" class="font-semibold text-purple-600 hover:text-purple-800 transition self-start">
+                                อ่านต่อ &rarr;
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Article Card 3 (Placeholder) -->
+                    <div class="group bg-white rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 overflow-hidden border border-gray-100 flex flex-col">
+                        <div class="h-48 bg-gray-100 rounded-t-2xl overflow-hidden">
+                            <!-- Replaced <p> with <img> -->
+                            <img src="https://placehold.co/600x400/d97706/ffffff?text=Land+Servitude" alt="ภาระจำยอมคืออะไร" class="w-full h-full object-cover transition duration-300 group-hover:scale-105" onerror="this.src='https://placehold.co/600x400/cccccc/969696?text=Image+Error'">
+                        </div>
+                        <div class="p-6 flex flex-col flex-grow">
+                            <span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded-full self-start mb-3">ที่ดิน</span>
+                            <h3 class="text-xl font-bold text-gray-900 mb-3 flex-grow">ภาระจำยอมคืออะไร? ตรวจสอบอย่างไรก่อนซื้อบ้าน</h3>
+                            <p class="text-gray-600 mb-4 text-sm">
+                                "ภาระจำยอม" เป็นคำที่คนซื้อบ้าน...
+                            </p>
+                            <button onclick="return loadView('article-detail', 103)" class="font-semibold text-yellow-600 hover:text-yellow-800 transition self-start">
+                                อ่านต่อ &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                </div> <!-- Closes the grid -->
+            </section> <!-- Closes featured-articles -->
+        </div> <!-- Closes marketplace-view -->
+
+
+        <!-- 2. ARTICLE DETAIL VIEW CONTAINER - Initially Hidden -->
+        <!-- UPDATED: Added padding -->
+        <div id="article-detail-view" class="hidden container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+            <!-- Content will be injected here by JS when an article is clicked -->
+        </div>
+        
+        <!-- 3. ARTICLE LIST VIEW CONTAINER - Initially Hidden -->
+        <!-- UPDATED: Added padding -->
+        <div id="article-list-view" class="hidden container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+            <!-- Content will be injected here by JS when 'บทความ' is clicked -->
+        </div>
+
+        <!-- 4. SERVICES VIEW CONTAINER - Initially Hidden -->
+        <!-- UPDATED: Added padding -->
+        <div id="services-view" class="hidden container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+            <!-- Content will be injected here by JS when 'บริการ' is clicked -->
+        </div>
+        
+        <!-- 5. DOCUMENT REVIEW SERVICE VIEW CONTAINER - Initially Hidden -->
+        <!-- UPDATED: Added padding -->
+        <div id="document-review-view" class="hidden container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+            <!-- Content will be injected here by JS -->
+        </div>
+        
+        <!-- 6. DOCUMENT UPLOAD VIEW CONTAINER - Initially Hidden -->
+        <!-- UPDATED: Added padding -->
+        <div id="doc-upload-view" class="hidden container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+            <!-- Content will be injected here by JS -->
+        </div>
+        
+        <!-- 7. BUSINESS REGISTRATION VIEW CONTAINER - Initially Hidden -->
+        <!-- UPDATED: Added padding -->
+        <div id="biz-reg-view" class="hidden container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+            <!-- Content will be injected here by JS -->
+        </div>
+        
+        <!-- 8. BUSINESS REGISTRATION FORM VIEW CONTAINER - Initially Hidden -->
+        <!-- UPDATED: Added padding -->
+        <div id="biz-reg-form-view" class="hidden container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+            <!-- Content will be injected here by JS -->
+        </div>
+        
+        <!-- 9. SEARCH RESULTS VIEW CONTAINER - Initially Hidden -->
+        <!-- UPDATED: Added padding -->
+        <div id="search-results-view" class="hidden container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+            <!-- Content will be injected here by JS -->
+        </div>
+        
+        <!-- 10. CONSULTATION VIEW CONTAINER - Initially Hidden -->
+        <!-- UPDATED: Added padding -->
+        <div id="consult-view" class="hidden container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+            <!-- Content will be injected here by JS -->
+        </div>
+        
+        <!-- 11. LAWYER PROFILE VIEW CONTAINER - Initially Hidden -->
+        <!-- UPDATED: Added padding -->
+        <div id="lawyer-profile-view" class="hidden container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+            <!-- Content will be injected here by JS -->
+        </div>
+
+        <!-- 12. LOGIN VIEW CONTAINER - Initially Hidden -->
+        <!-- UPDATED: Added padding -->
+        <!-- Removed Login View Content -->
+        
+        <!-- 13. REGISTER VIEW CONTAINER - Initially Hidden -->
+        <!-- UPDATED: Added padding -->
+        <!-- Removed Register View Content -->
+        
+        <!-- 14. LAWYER PORTAL VIEW CONTAINER - Initially Hidden -->
+        <!-- UPDATED: Added padding -->
+        <!-- Removed Lawyer Portal View Content -->
+
+        <!-- 15. LAWYER LOGIN VIEW CONTAINER - New View -->
+        <!-- UPDATED: Added padding -->
+        <!-- Removed Lawyer Login View Content -->
+
+        <!-- 16. LAWYER REGISTER VIEW CONTAINER - New View -->
+        <!-- UPDATED: Added padding -->
+        <!-- Removed Lawyer Register View Content -->
+
+        <!-- 17. TASK DETAIL VIEW CONTAINER - New View -->
+        <div id="task-detail-view" class="hidden container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+            <!-- Content will be injected here by JS -->
+        </div>
+
+    </main>
+
+    <!-- FLOATING CHAT BUTTON -->
+    <button id="chat-bubble-button" class="fixed bottom-6 right-6 bg-lawlane-600 text-white px-5 py-3 rounded-full shadow-xl hover:bg-lawlane-700 transition-all duration-300 ease-in-out transform hover:scale-110 focus:outline-none z-50 flex items-center space-x-3">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+        <span class="font-semibold text-lg">แชทกับ AI</span>
+    </button>
+
+    <!-- NEW: Chat Overlay for Desktop (Click-outside-to-close) -->
+    <!-- UPDATED: Added transition and default opacity for fade effect -->
+    <div id="chat-overlay" class="fixed inset-0 bg-black bg-opacity-30 z-40 hidden transition-opacity duration-300 ease-in-out opacity-0"></div>
+
+    <!-- LIVE AI CHAT MODAL (Hidden by default) -->
+    <!-- UPDATED: Changed sm:bottom-20 to sm:bottom-6 to make it stick closer to the bottom edge -->
+    <div id="chat-modal" class="fixed inset-0 w-full h-full rounded-none sm:inset-auto sm:bottom-6 sm:right-6 sm:w-96 sm:h-[600px] sm:rounded-2xl bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 transform translate-y-0 sm:translate-y-10 opacity-0 transition-all duration-300 ease-in-out hidden flex flex-col">
+        <!-- Chat Header (MODIFIED FOR PROMINENCE & MOBILE) -->
+        <div class="flex justify-between items-center p-4 border-b border-lawlane-700 bg-lawlane-600 rounded-t-none sm:rounded-t-2xl">
+            <h3 class="text-xl font-bold text-white">Lawlane AI Assistant</h3>
+            <button id="close-chat-button" class="text-lawlane-200 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Chat History -->
+        <!-- UPDATED: Adjusted max-height for quick replies -->
+        <div id="chat-history" class="flex-grow p-4 space-y-4 overflow-y-auto sm:max-h-[400px]">
+            <!-- Initial Bot Message -->
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <!-- Replaced text AI with SVG icon -->
+                    <div class="w-8 h-8 rounded-full bg-lawlane-600 text-white flex items-center justify-center shadow-md">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zM9 9a3 3 0 013-3v0a3 3 0 013 3v0a3 3 0 01-3 3v0a3 3 0 01-3-3v0z"></path></svg>
+                    </div>
+                </div>
+                <div class="ml-3">
+                    <div class="bg-gray-100 p-3 rounded-lg shadow-sm" style="border-top-left-radius: 0;">
+                        <p class="text-sm text-gray-800">
+                            สวัสดีครับ! ผมคือผู้ช่วย AI ด้านกฎหมายจาก Lawlane มีอะไรให้ผมช่วยวิเคราะห์เบื้องต้นไหมครับ? (นี่คือเวอร์ชันสาธิต)
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <!-- More messages will be appended here -->
+        </div>
+
+        <!-- NEW: Quick Replies -->
+        <div id="chat-quick-replies" class="p-3 border-t border-gray-100 bg-gray-50 sm:rounded-b-none">
+            <p class="text-xs font-semibold text-gray-500 mb-2 ml-1">คำถามด่วน:</p>
+            <div class="flex flex-wrap gap-2">
+                <button class="quick-reply-btn text-xs px-3 py-1 bg-white border border-gray-300 rounded-full hover:bg-lawlane-50 transition">ร่างสัญญา</button>
+                <button class="quick-reply-btn text-xs px-3 py-1 bg-white border border-gray-300 rounded-full hover:bg-lawlane-50 transition">คดีมรดก</button>
+                <button class="quick-reply-btn text-xs px-3 py-1 bg-white border border-gray-300 rounded-full hover:bg-lawlane-50 transition">จดทะเบียนบริษัท</button>
+                <button class="quick-reply-btn text-xs px-3 py-1 bg-white border border-gray-300 rounded-full hover:bg-lawlane-50 transition">คดีที่ดิน</button>
+            </div>
+        </div>
+
+        <!-- Chat Input -->
+        <!-- UPDATED: Removed rounding for mobile full-screen -->
+        <div class="p-4 border-t border-gray-200 bg-white rounded-b-none sm:rounded-b-2xl">
+            <div class="flex items-center space-x-2">
+                <input type="text" id="chat-input" placeholder="พิมพ์คำถามของคุณ..." class="flex-grow px-4 py-3 rounded-full bg-gray-100 border-2 border-transparent focus:bg-white focus:border-lawlane-500 transition outline-none text-sm">
+                <button id="chat-send-button" class="p-3 rounded-full bg-lawlane-600 text-white hover:bg-lawlane-700 transition shadow-lg focus:outline-none">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 mt-16 py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Column 1: Brand -->
+                <div>
+                    <h3 class="text-3xl font-extrabold text-white mb-4">Lawlane</h3>
+                    <p class="text-gray-400 mb-4">ตลาดกลางทนายความออนไลน์ เชื่อมต่อคุณกับผู้เชี่ยวชาญกฎหมาย</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M... (Facebook icon path)"></path></svg></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M... (Twitter icon path)"></path></svg></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M... (LinkedIn icon path)"></path></svg></a>
+                    </div>
+                </div>
+
+                <!-- Column 2: Quick Links -->
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">ลิงก์ด่วน</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" onclick="return loadView('marketplace')" class="hover:text-white transition">หน้าแรก</a></li>
+                        <li><a href="#" onclick="return loadView('services')" class="hover:text-white transition">บริการ</a></li>
+                        <li><a href="#" onclick="return loadView('article-list')" class="hover:text-white transition">บทความ</a></li>
+                        <li><a href="#" onclick="return loadView('search-results')" class="hover:text-white transition">ค้นหาทนาย</a></li>
+                        <br>
+                        <li><a href="Admin-Dashboard.html"  class="hover:text-white transition">Dashboard Admin</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: For Lawyers -->
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">สำหรับทนายความ</h4>
+                    <ul class="space-y-2">
+                        <li><a href="Lawyer-login.html"  class="hover:text-white transition">เข้าร่วมเป็นทนาย Lawlane</a></li>
+                        <li><a href="Lawyer-login.html"  class="hover:text-white transition">เข้าสู่ระบบทนาย</a></li>
+                        <li><a href="lawyer-Dashboard.html"  class="hover:text-white transition">Dashboard ทนาย</a></li>
+                        
+                    </ul>
+                </div>
+
+                <!-- Column 4: Legal -->
+                <div>
+                    <h4 class="text-lg font-semibold text-white mb-4">กฎหมาย</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" onclick="simulateAction('นโยบายความเป็นส่วนตัว')" class="hover:text-white transition">นโยบายความเป็นส่วนตัว</a></li>
+                        <li><a href="#" onclick="simulateAction('ข้อกำหนดการใช้งาน')" class="hover:text-white transition">ข้อกำหนดการใช้งาน</a></li>
+                        <li><a href="#" onclick="simulateAction('ศูนย์ช่วยเหลือ')" class="hover:text-white transition">ศูนย์ช่วยเหลือ</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-10 pt-8 border-t border-gray-700 text-center text-gray-500 text-sm">
+                &copy; 2025 Lawlane. All rights reserved. (Demo Version)
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] space-y-3">
+        <!-- Toasts will be appended here -->
+    </div>
+
+
+    <!-- JavaScript Module -->
+    <script type="module">
+        // --- Firebase Imports ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInAnonymously, 
+            signInWithCustomToken, 
+            onAuthStateChanged,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            signOut
+            // setLogLevel (Removed)
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- VIEW ELEMENT REFERENCES ---
+        const MARKETPLACE_VIEW = document.getElementById('marketplace-view');
+        const ARTICLE_DETAIL_VIEW = document.getElementById('article-detail-view');
+        const ARTICLE_LIST_VIEW = document.getElementById('article-list-view');
+        const SERVICES_VIEW = document.getElementById('services-view');
+        const DOCUMENT_REVIEW_VIEW = document.getElementById('document-review-view');
+        const DOC_UPLOAD_VIEW = document.getElementById('doc-upload-view');
+        const BIZ_REG_VIEW = document.getElementById('biz-reg-view');
+        const BIZ_REG_FORM_VIEW = document.getElementById('biz-reg-form-view');
+        const SEARCH_RESULTS_VIEW = document.getElementById('search-results-view');
+        const CONSULT_VIEW = document.getElementById('consult-view');
+        const LAWYER_PROFILE_VIEW = document.getElementById('lawyer-profile-view');
+        // Removed LOGIN_VIEW
+        // Removed REGISTER_VIEW
+        // Removed LAWYER_PORTAL_VIEW
+        // Removed LAWYER_LOGIN_VIEW
+        // Removed LAWYER_REGISTER_VIEW
+        const TASK_DETAIL_VIEW = document.getElementById('task-detail-view'); // New Ref
+
+
+        // --- Firebase Globals ---
+        let app, auth, db;
+        let currentUserId = null;
+        
+        // --- Config (MUST use provided vars) ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        // Use a default empty object string if __firebase_config is not defined
+        const firebaseConfigJson = typeof __firebase_config !== 'undefined' ? __firebase_config : '{}';
+        let firebaseConfig = {};
+        try {
+            firebaseConfig = JSON.parse(firebaseConfigJson);
+        } catch (e) {
+            console.error("Failed to parse Firebase config:", e);
+            firebaseConfig = {}; // Ensure it's an object
+        }
+
+
+        // --- UTILITY FUNCTIONS ---
+
+        /**
+         * Shows a toast notification.
+         * @param {string} message - The message to display.
+         * @param {string} type - 'success', 'error', or 'info'.
+         */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgColor, textColor, icon;
+            if (type === 'error') {
+                bgColor = 'bg-red-500'; textColor = 'text-white';
+                icon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>';
+            } else if (type === 'info') {
+                bgColor = 'bg-lawlane-500'; textColor = 'text-white';
+                icon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>';
+            } else {
+                bgColor = 'bg-green-500'; textColor = 'text-white';
+                icon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>';
+            }
+
+            toast.className = `relative flex items-center p-4 rounded-lg shadow-lg transform translate-x-10 opacity-0 transition-all duration-300 ease-in-out ${bgColor} ${textColor}`;
+            toast.innerHTML = `
+                <span class="mr-3">${icon}</span>
+                <span>${message}</span>
+                <button class"absolute top-2 right-2 text-lg" onclick="this.parentElement.remove()">&times;</button>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.classList.remove('translate-x-10', 'opacity-0');
+            }, 10); // 10ms delay to ensure transition applies
+
+            // Animate out
+            setTimeout(() => {
+                toast.classList.add('translate-x-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        /**
+         * Simulates an action for placeholder buttons.
+         * @param {string} message - The action description.
+         */
+        window.simulateAction = function(message) {
+            console.log("Simulating Action:", message);
+            showToast(`จำลองการดำเนินการ: ${message}`, 'info');
+            return false; // Prevent default link behavior
+        }
+
+        // --- GEMINI AI API FUNCTIONS ---
+
+        /**
+         * A reusable function to call the Gemini API.
+         * @param {Array<object>} contents - The chat history/content to send.
+         * @param {string} systemInstructionText - The system prompt.
+         * @param {number} retries - Internal retry counter.
+         * @returns {Promise<string>} - The text response from the model.
+         */
+        async function callGeminiApi(contents, systemInstructionText, retries = 3) {
+            const apiKey = ""; // API key is handled by the environment
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: contents,
+                systemInstruction: {
+                    parts: [{ text: systemInstructionText }]
+                },
+                // No tools (Google Search) needed for these tasks
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    if (response.status === 429 && retries > 0) {
+                        // Exponential backoff for rate limiting
+                        const delay = Math.pow(2, 3 - retries) * 1000;
+                        console.warn(`Gemini API rate limited. Retrying in ${delay}ms...`);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        return callGeminiApi(contents, systemInstructionText, retries - 1);
+                    }
+                    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+                
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    return candidate.content.parts[0].text;
+                } else {
+                    console.error("Invalid response structure from Gemini:", result);
+                    throw new Error("No valid text response from AI.");
+                }
+
+            } catch (error) {
+                console.error("Gemini API Call Error:", error);
+                if (retries > 0) {
+                    // Exponential backoff for network errors
+                    const delay = Math.pow(2, 3 - retries) * 1000;
+                    console.warn(`Gemini API call failed. Retrying in ${delay}ms...`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return callGeminiApi(contents, systemInstructionText, retries - 1);
+                }
+                throw error; // Re-throw after final retry
+            }
+        }
+
+
+        /**
+         * Handles the "Find Lawyer with AI" button click. (Now powered by Gemini)
+         */
+        window.findLawyerWithAI = async function() {
+            const prompt = document.getElementById('ai-lawyer-prompt').value.trim();
+            const button = document.getElementById('ai-search-button');
+            
+            if (prompt) {
+                // Disable button and show loading
+                button.disabled = true;
+                button.innerHTML = '<div class="loader mx-auto"></div>'; // Show spinner
+
+                try {
+                    // Get all unique categories from the mock data
+                    const categories = [...new Set(MOCK_LAWYER_DATA.map(l => l.category))];
+                    
+                    const systemPrompt = `You are a legal expert assistant for a platform called Lawlane. 
+Your job is to analyze the user's legal problem and suggest the *single* most relevant legal category from this list:
+[${categories.join(", ")}]
+Respond with *only* the category name from the list and nothing else. For example, if the user says 'I want a divorce', you should respond with 'ครอบครัว'.`;
+                    
+                    const userContent = [{ parts: [{ text: prompt }] }];
+                    
+                    const aiCategoryResult = await callGeminiApi(userContent, systemPrompt);
+                    
+                    // Clean up the response (Gemini might add quotes or extra text)
+                    // We find the first category that matches
+                    let matchedCategory = categories.find(cat => aiCategoryResult.includes(cat));
+                    
+                    if (!matchedCategory) {
+                        console.warn(`AI result '${aiCategoryResult}' didn't match known categories. Defaulting to 'all'.`);
+                        matchedCategory = 'all'; // Fallback
+                    }
+
+                    showToast(`AI วิเคราะห์ว่าปัญหาของคุณอยู่ในหมวด: ${matchedCategory}`, 'info');
+
+                    // Pass both the matched category and the original query to the search view
+                    const filters = {
+                        category: matchedCategory,
+                        aiQuery: prompt // We'll use this to display a banner
+                    };
+                    loadView('search-results', filters);
+
+                } catch (error) {
+                    console.error("AI Lawyer Finder Error:", error);
+                    showToast('เกิดข้อผิดพลาดในการวิเคราะห์ AI (จำลองผลลัพธ์แทน)', 'error');
+                    // Fallback to original simulation on error
+                    document.getElementById('main-search-input').value = `ผลลัพธ์ AI สำหรับ: "${prompt.substring(0, 40)}${prompt.length > 40 ? '...' : ''}"`;
+                    loadView('search-results');
+                } finally {
+                    // Restore button
+                    button.disabled = false;
+                    button.innerHTML = 'วิเคราะห์และแนะนำทนายความ';
+                }
+
+            } else {
+                showToast('กรุณาอธิบายปัญหาของคุณก่อน', 'error');
+            }
+        }
+        
+        // --- MOCK LAWYER DATABASE ---
+        const MOCK_LAWYER_DATA = [
+            {
+                id: 1001,
+                name: "ทนายอารียา ช.",
+                title: "เชี่ยวชาญคดีครอบครัวและมรดก",
+                category: "ครอบครัว",
+                rating: 5,
+                reviews: 12,
+                description: "ประสบการณ์กว่า 10 ปีในการจัดการเรื่องพินัยกรรม การหย่าร้าง และการแบ่งสินสมรส",
+                long_description: "ทนายอารียา ช. จบการศึกษาจากคณะนิติศาสตร์ จุฬาลงกรณ์มหาวิทยาลัย (เกียรตินิยม) และมีประสบการณ์ว่าความในคดีครอบครัวมาแล้วกว่า 100 คดี เชี่ยวชาญด้านการเจรจาไกล่เกลี่ยสินสมรส การจัดการมรดก และการร่างพินัยกรรมที่ซับซ้อน",
+                // image: "https://placehold.co/150x150/e9d5ff/9333ea?text=อารียา&font=inter", // Removed
+                theme: "purple"
+            },
+            {
+                id: 1002,
+                name: "ทนายสมชาย ก.",
+                title: "เชี่ยวชาญคดีมรดก",
+                category: "ครอบครัว",
+                rating: 4,
+                reviews: 8,
+                description: "รับจัดการผู้จัดการมรดก และคดีฟ้องร้องแบ่งมรดกที่ซับซ้อน ยินดีให้คำปรึกษาครับ",
+                long_description: "ทนายสมชายมีความเชี่ยวชาญในการดำเนินคดีที่เกี่ยวข้องกับการจัดการมรดก การคัดค้านผู้จัดการมรดก และคดีแบ่งมรดกที่ไม่เป็นธรรม",
+                // image: "https://placehold.co/150x150/e9d5ff/9333ea?text=สมชาย&font=inter", // Removed
+                theme: "purple"
+            },
+            {
+                id: 1003,
+                name: "ทนายศิริพร ว.",
+                title: "เชี่ยวชาญคดีหย่าร้าง",
+                category: "ครอบครัว",
+                rating: 5,
+                reviews: 19,
+                description: "ทนายความหญิง เชี่ยวชาญด้านการเจรจาไกล่เกลี่ยคดีหย่าร้างและสิทธิเลี้ยงดูบุตร",
+                long_description: "ทนายศิริพรเน้นการเจรจาเพื่อประโยชน์สูงสุดของลูกความและบุตร เข้าใจความรู้สึกและพร้อมให้คำปรึกษาทุกขั้นตอน",
+                // image: "https://placehold.co/150x150/e9d5ff/9333ea?text=ศิริพร&font=inter", // Removed
+                theme: "purple"
+            },
+            {
+                id: 1004,
+                name: "ทนายวิโรจน์ ส.",
+                title: "เชี่ยวชาญกฎหมายแพ่งและสัญญา",
+                category: "แพ่งและสัญญา",
+                rating: 5,
+                reviews: 25,
+                description: "รับปรึกษาคดีกู้ยืม, หนี้บัตรเครดิต, และร่างสัญญาทางธุรกิจทุกประเภท",
+                long_description: "ทนายวิโรจน์มีประสบการณ์ในการร่างสัญญาทางธุรกิจ (NDA, MOU, สัญญาซื้อขาย) และว่าความคดีแพ่งที่เกี่ยวข้องกับหนี้สินมาอย่างโชกโชน",
+                // image: "https://placehold.co/150x150/dbeafe/2563eb?text=วิโรจน์&font=inter", // Removed
+                theme: "lawlane" // Changed to lawlane theme for this lawyer
+            },
+            {
+                id: 1005,
+                name: "ทนายปิติ ช.",
+                title: "เชี่ยวชาญคดีผู้บริโภค",
+                category: "แพ่งและสัญญา",
+                rating: 4,
+                reviews: 14,
+                description: "เชี่ยวชาญคดีฟ้องร้อง สคบ. การละเมิดสิทธิผู้บริโภค และการประกันภัย",
+                long_description: "ทนายปิติอดีตที่ปรึกษาฝ่ายกฎหมายบริษัทประกันภัย พร้อมให้คำแนะนำด้านคดีผู้บริโภคและการเรียกร้องสินไหมทดแทน",
+                // image: "https://placehold.co/150x150/dbeafe/2563eb?text=ปิติ&font=inter", // Removed
+                theme: "lawlane" // Changed to lawlane theme for this lawyer
+            },
+            {
+                id: 1006,
+                name: "ทนายมานพ ป.",
+                title: "เชี่ยวชาญคดีที่ดิน",
+                category: "ที่ดิน",
+                rating: 5,
+                reviews: 31,
+                description: "รับปรึกษาปัญหาข้อพิพาทที่ดิน, ภาระจำยอม, การซื้อขายอสังหาริมทรัพย์",
+                long_description: "ทนายมานพเชี่ยวชาญกฎหมายที่ดินโดยเฉพาะ มีประสบการณ์ในการตรวจสอบเอกสารสิทธิ์ การรังวัด และคดีข้อพิพาทที่ดินกับเพื่อนบ้าน",
+                // image: "https://placehold.co/150x150/fef9c3/ca8a04?text=มานพ&font=inter", // Removed
+                theme: "yellow"
+            },
+            {
+                id: 1007,
+                name: "ทนายกิตติ ค.",
+                title: "เชี่ยวชาญกฎหมายอาญา",
+                category: "อาญา",
+                rating: 5,
+                reviews: 42,
+                description: "อดีตอัยการ พร้อมว่าความคดีอาญาทุกประเภท ประกันตัว เจรจา",
+                long_description: "ด้วยประสบการณ์ในฐานะอัยการ ทนายกิตติมีความเข้าใจในกระบวนการยุติธรรมทางอาญาอย่างลึกซึ้ง พร้อมสู้คดีและปกป้องสิทธิของคุณ",
+                // image: "https://placehold.co/150x150/fee2e2/dc2626?text=กิตติ&font=inter", // Removed
+                theme: "red"
+            },
+            {
+                id: 1008,
+                name: "ทนายสุนีย์ ล.",
+                title: "เชี่ยวชาญกฎหมายแรงงาน",
+                category: "แรงงาน",
+                rating: 5,
+                reviews: 22,
+                description: "ที่ปรึกษาด้านกฎหมายแรงงาน (HR) และคดีเลิกจ้างไม่เป็นธรรม",
+                long_description: "ทนายสุนีย์ให้บริการทั้งฝ่ายนายจ้าง (ร่างข้อบังคับ) และฝ่ายลูกจ้าง (เรียกร้องค่าชดเชย) เชี่ยวชาญการเจรจาในชั้นศาลแรงงาน",
+                // image: "https://placehold.co/150x150/dbeafe/2563eb?text=สุนีย์&font=inter", // Removed
+                theme: "lawlane" // Changed to lawlane theme for this lawyer
+            },
+            {
+                id: 1009,
+                name: "ทนายพีรพล อ.",
+                title: "เชี่ยวชาญคดีอาญาและยาเสพติด",
+                category: "อาญา",
+                rating: 4,
+                reviews: 18,
+                description: "รับว่าความคดีอาญาทั่วไป, คดียาเสพติด, และคดีอุกฉกรรจ์",
+                long_description: "ทนายพีรพลมีประสบการณ์ในการต่อสู้คดีอาญา เข้าใจกระบวนการสืบสวนสอบสวน พร้อมให้คำปรึกษาด้านการประกันตัว",
+                // image: "https://placehold.co/150x150/fee2e2/dc2626?text=พีรพล&font=inter", // Removed
+                theme: "red"
+            },
+            {
+                id: 1010,
+                name: "ทนายนิชาภา จ.",
+                title: "เชี่ยวชาญกฎหมายธุรกิจ (Corporate Law)",
+                category: "ธุรกิจ",
+                rating: 5,
+                reviews: 29,
+                description: "ที่ปรึกษากฎหมายบริษัท, M&A, และการลงทุน (BOI)",
+                long_description: "ทนายนิชาภา (เนติบัณฑิต) เชี่ยวชาญการวางโครงสร้างบริษัท, การควบรวมกิจการ, และการขอใบอนุญาตประกอบธุรกิจ",
+                // image: "https://placehold.co/150x150/fef9c3/ca8a04?text=นิชาภา&font=inter", // Removed
+                theme: "yellow"
+            },
+            {
+                id: 1011,
+                name: "ทนายวรวิทย์ ภ.",
+                title: "เชี่ยวชาญคดีล้มละลายและฟื้นฟูกิจการ",
+                category: "ล้มละลาย",
+                rating: 5,
+                reviews: 15,
+                description: "รับดำเนินคดีล้มละลาย ทั้งฝ่ายเจ้าหนี้และลูกหนี้",
+                long_description: "ทนายวรวิทย์มีประสบการณ์ตรงในคดีฟื้นฟูกิจการขนาดใหญ่ และการยื่นคำร้องขอปลดล้มละลายส่วนบุคคล",
+                // image: "https://placehold.co/150x150/dbeafe/2563eb?text=วรวิทย์&font=inter", // Removed
+                theme: "lawlane"
+            },
+            {
+                id: 1012,
+                name: "ทนายอัญชลี ศ.",
+                title: "เชี่ยวชาญกฎหมายทรัพย์สินทางปัญญา (IP)",
+                category: "ทรัพย์สินทางปัญญา",
+                rating: 5,
+                reviews: 21,
+                description: "รับจดเครื่องหมายการค้า, สิทธิบัตร, และคดีละเมิดลิขสิทธิ์",
+                long_description: "ทนายอัญชลีเชี่ยวชาญกฎหมาย IP ทั้งในและต่างประเทศ พร้อมปกป้องสิทธิ์ในแบรนด์และผลงานสร้างสรรค์ของคุณ",
+                // image: "https://placehold.co/150x150/e9d5ff/9333ea?text=อัญชลี&font=inter", // Removed
+                theme: "purple"
+            },
+            {
+                id: 1013,
+                name: "ทนายชาคริต ม.",
+                title: "เชี่ยวชาญกฎหมายภาษีอากร",
+                category: "ภาษี",
+                rating: 4,
+                reviews: 11,
+                description: "ที่ปรึกษาวางแผนภาษี, ภาษีที่ดิน, และคดีภาษีสรรพากร",
+                long_description: "อดีตนักกฎหมายสรรพากร พร้อมให้คำแนะนำการวางแผนภาษีบุคคลธรรมดาและนิติบุคคล",
+                // image: "https://placehold.co/150x150/fef9c3/ca8a04?text=ชาคริต&font=inter", // Removed
+                theme: "yellow"
+            },
+            {
+                id: 1014,
+                name: "ทนายธนากร ว.",
+                title: "เชี่ยวชาญคดีปกครอง",
+                category: "ปกครอง",
+                rating: 5,
+                reviews: 9,
+                description: "รับฟ้องคดีต่อศาลปกครอง, คำสั่งทางปกครองที่ไม่เป็นธรรม",
+                long_description: "เชี่ยวชาญคดีพิพาทกับหน่วยงานรัฐ, การเพิกถอนคำสั่ง, และการอุทธรณ์คำวินิจฉัยของเจ้าหน้าที่",
+                // image: "https://placehold.co/150x150/dbeafe/2563eb?text=ธนากร&font=inter", // Removed
+                theme: "lawlane"
+            },
+            {
+                id: 1015,
+                name: "ทนายปวีณา ส.",
+                title: "เชี่ยวชาญกฎหมายแรงงาน (ฝ่ายนายจ้าง)",
+                category: "แรงงาน",
+                rating: 5,
+                reviews: 17,
+                description: "รับร่างข้อบังคับการทำงาน, สัญญาจ้าง, และเจรจาสหภาพแรงงาน",
+                long_description: "ทนายปวีณาเป็นที่ปรึกษา HR ให้กับบริษัทชั้นนำหลายแห่ง เชี่ยวชาญการปรับโครงสร้างองค์กรและการเลิกจ้าง",
+                // image: "https://placehold.co/150x150/dbeafe/2563eb?text=ปวีณา&font=inter", // Removed
+                theme: "lawlane"
+            }
+        ];
+
+        // --- MOCK ARTICLE DATA (EXPANDED) ---
+        const MOCK_ARTICLE_LIST_DATA = [
+            {
+                id: 101,
+                category: "การจ้างงาน",
+                categoryTheme: "lawlane", // Changed to lawlane theme
+                title: "5 สิ่งที่ควรรู้ก่อนเซ็นสัญญาจ้างงาน",
+                author: "ทนายวิโรจน์ ส.",
+                date: "15 ต.ค. 2567",
+                image_placeholder: "ภาพประกอบ: การจ้างทนาย",
+                image_text: "ภาพประกอบ: ตราชูและแฟ้มเอกสาร",
+                imageUrl: "https://placehold.co/600x400/003655/ffffff?text=Employment+Contract", // Added Image
+                content: `
+                    <p class="mb-4 text-lg text-gray-700">สัญญาจ้างงานเป็นเอกสารสำคัญที่ผูกพันทั้งนายจ้างและลูกจ้าง การตรวจสอบให้รอบคอบก่อนลงนามจึงเป็นสิ่งสำคัญที่สุด นี่คือ 5 สิ่งที่คุณควรมองหาในสัญญาจ้างงาน:</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">1. ขอบเขตงาน (Job Description)</h3>
+                    <p class="mb-4 text-gray-700">ตรวจสอบว่าขอบเขตงานที่ระบุในสัญญาตรงกับที่ตกลงกันไว้หรือไม่? มีการระบุหน้าที่ความรับผิดชอบชัดเจนเพียงใด? ระวังข้อความที่กว้างเกินไป เช่น "และงานอื่นๆ ที่ได้รับมอบหมาย" ซึ่งอาจนำไปสู่การทำงานนอกเหนือขอบเขตได้</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">2. อัตราค่าจ้างและผลประโยชน์</h3>
+                    <p class="mb-4 text-gray-700">เงินเดือน, รอบการจ่ายเงิน (จ่ายทุกสิ้นเดือน หรือทุกวันที่ 15), ค่าล่วงเวลา (OT), โบนัส, และสวัสดิการอื่นๆ เช่น ประกันสังคม, ประกันสุขภาพกลุ่ม, กองทุนสำรองเลี้ยงชีพ ต้องระบุให้ชัดเจน</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">3. ระยะเวลาการจ้างงาน</h3>
+                    <p class="mb-4 text-gray-700">สัญญานี้เป็นแบบมีกำหนดระยะเวลา (Fixed-term) หรือแบบไม่มีกำหนด (Permanent)? หากเป็นแบบมีกำหนด ต้องระบุวันเริ่มต้นและสิ้นสุดที่ชัดเจน หากเป็นสัญญาจ้างแบบ Probation (ทดลองงาน) ต้องระบุระยะเวลาทดลองงาน (ไม่เกิน 119 วันตามกฎหมาย) และเงื่อนไขการประเมิน</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">4. เงื่อนไขการบอกเลิกสัญญา</h3>
+                    <p class="mb-4 text-gray-700">ทั้งฝ่ายนายจ้างและลูกจ้างมีสิทธิบอกเลิกสัญญาอย่างไร? ต้องแจ้งล่วงหน้ากี่วัน (Notice Period)? (ตามกฎหมายคือ 1 รอบการจ่ายค่าจ้าง) มีเงื่อนไขอะไรบ้างที่ถือเป็นการเลิกจ้างโดยไม่ต้องจ่ายค่าชดเชย (เช่น การทุจริต, ทำผิดร้ายแรง)</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">5. ข้อห้ามหลังพ้นสภาพพนักงาน (Non-compete)</h3>
+                    <p class="mb-4 text-gray-700">ในหลายสัญญา (โดยเฉพาะระดับผู้บริหาร) อาจมีข้อห้ามไม่ให้ไปทำงานกับบริษัทคู่แข่งภายในระยะเวลาที่กำหนดหลังจากลาออก ตรวจสอบว่าข้อกำหนดนี้เป็นธรรมหรือไม่ (ระยะเวลาสมเหตุสมผล, ขอบเขตพื้นที่ทางภูมิศาสตร์ไม่กว้างเกินไป)</p>
+                    <p class="mt-8 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-gray-800 rounded-r-lg">
+                        <strong>ข้อควรจำ:</strong> หากคุณไม่แน่ใจในข้อสัญญาใดๆ การนำสัญญาไปปรึกษาทนายความด้านแรงงานก่อนลงนาม คือการลงทุนที่คุ้มค่าที่สุด
+                    </p>
+                `
+            },
+            {
+                id: 102,
+                category: "มรดก",
+                categoryTheme: "purple",
+                title: "พินัยกรรมแบบเขียนเอง กับ แบบพิมพ์ แบบไหนดีกว่ากัน?",
+                author: "ทนายอารียา ช.",
+                date: "12 ต.ค. 2567",
+                image_placeholder: "ภาพประกอบ: พินัยกรรม",
+                image_text: "ภาพประกอบ: ปากกาและกระดาษ",
+                imageUrl: "https://placehold.co/600x400/7e22ce/ffffff?text=Last+Will", // Added Image
+                content: `
+                    <p class="mb-4 text-lg text-gray-700">การทำพินัยกรรมเป็นเรื่องสำคัญเพื่อจัดการทรัพย์สินหลังเราจากไป กฎหมายไทยอนุญาตให้ทำพินัยกรรมได้หลายแบบ แต่ 2 แบบที่นิยมที่สุดคือ "แบบเขียนเองทั้งฉบับ" และ "แบบธรรมดา (แบบพิมพ์)"</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">1. พินัยกรรมแบบเขียนเองทั้งฉบับ (มาตรา 1657)</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 mb-4">
+                        <li><strong>ข้อดี:</strong> ทำง่ายที่สุด, ประหยัด, ไม่ต้องมีพยาน</li>
+                        <li><strong>ข้อเสีย:</strong> ต้องเขียนด้วย "ลายมือ" ของผู้ทำพินัยกรรมเท่านั้น (ห้ามพิมพ์แล้วเซ็น), ต้องลงวันที่/เดือน/ปี ที่ทำ หากขาดอย่างใดอย่างหนึ่ง พินัยกรรมเป็นโมฆะ</li>
+                        <li><strong>เหมาะสำหรับ:</strong> การทำพินัยกรรมแบบเร่งด่วน หรือมีทรัพย์สินไม่ซับซ้อน</li>
+                    </ul>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">2. พินัยกรรมแบบธรรมดา (มาตรา 1656)</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 mb-4">
+                        <li><strong>ข้อดี:</strong> สามารถ "พิมพ์" ได้ ทำให้ชัดเจน อ่านง่าย เหมาะกับการจัดการทรัพย์สินที่ซับซ้อน</li>
+                        <li><strong>ข้อเสีย:</strong> มีขั้นตอนยุ่งยากกว่า ต้องลงลายมือชื่อต่อหน้า "พยาน" อย่างน้อย 2 คน และพยานทั้งสองต้องลงลายมือชื่อรับรองในขณะนั้นด้วย</li>
+                        <li><strong>ข้อควรระวัง:</strong> พยานและคู่สมรสของพยาน ห้ามเป็นผู้รับทรัพย์ตามพินัยกรรม</li>
+                    </ul>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">สรุป: แบบไหนดีกว่า?</h3>
+                    <p class="mb-4 text-lg text-gray-700"><strong>พินัยกรรมแบบธรรมดา (แบบพิมพ์)</strong> มักจะดีกว่าในแง่ของความชัดเจนและลดโอกาสการโต้แย้งในอนาคต (เพราะมีพยาน) แม้ว่าพินัยกรรมแบบเขียนเองจะทำง่าย แต่ก็เสี่ยงต่อการถูกปลอมแปลงลายมือ หรือการตีความข้อความที่ไม่ชัดเจน</p>
+                    <p class="mt-8 p-4 bg-lawlane-50 border-l-4 border-lawlane-400 text-gray-800 rounded-r-lg">
+                        <strong>คำแนะนำ:</strong> ไม่ว่าจะเลือกแบบใด การให้ทนายความร่างหรือตรวจสอบพินัยกรรม จะช่วยให้มั่นใจว่าพินัยกรรมของคุณถูกต้องตามกฎหมายและเจตนารมณ์ทุกประการ
+                    </p>
+                `
+            },
+            {
+                id: 103,
+                category: "ที่ดิน",
+                categoryTheme: "yellow",
+                title: "ภาระจำยอมคืออะไร? ตรวจสอบอย่างไรก่อนซื้อบ้าน",
+                author: "ทนายมานพ ป.",
+                date: "10 ต.ค. 2567",
+                image_placeholder: "ภาพประกอบ: โฉนดที่ดิน",
+                image_text: "ภาพประกอบ: บ้านและรั้ว",
+                imageUrl: "https://placehold.co/600x400/d97706/ffffff?text=Land+Servitude", // Added Image
+                content: `
+                    <p class="mb-4 text-lg text-gray-700">"ภาระจำยอม" เป็นคำที่คนซื้อบ้านและที่ดินต้องรู้จัก เพราะมันคือ "ข้อจำกัด" ที่ติดมากับที่ดินนั้น ภาระจำยอม (Servitude) คือการที่ที่ดินแปลงหนึ่ง (เรียกว่า ภารยทรัพย์) ต้องยอมรับภาระบางอย่างเพื่อประโยชน์ของที่ดินแปลงอื่น (เรียกว่า สามยทรัพย์)</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">ตัวอย่างภาระจำยอมที่พบบ่อย</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 mb-4">
+                        <li><strong>ทางจำเป็น/ทางภาระจำยอม:</strong> ที่ดินตาบอด (ที่ดินแปลงอื่น) มีสิทธิใช้ที่ดินของเราเป็นทางผ่านเข้า-ออก</li>
+                        <li><strong>การวางท่อ:</strong> ที่ดินแปลงอื่นมีสิทธิวางท่อน้ำ ท่อระบายน้ำ หรือสายไฟ ผ่านที่ดินของเรา</li>
+                        <li><strong>ข้อจำกัดการก่อสร้าง:</strong> ที่ดินของเราถูกจำกัดไม่ให้สร้างอาคารสูงเกินกว่าที่กำหนด เพื่อไม่ให้บังวิวของที่ดินแปลงอื่น</li>
+                    </ul>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">ทำไมถึงอันตราย?</h3>
+                    <p class="mb-4 text-gray-700">ภาระจำยอม "ติดไปกับที่ดิน" ไม่ใช่ตัวเจ้าของ หมายความว่า ต่อให้เราซื้อที่ดินนั้นมาโดยไม่รู้เรื่อง เราก็ต้องยอมรับภาระนั้นต่อไป หากที่ดินที่คุณซื้อติดภาระจำยอมให้คนอื่นใช้เป็นทางผ่าน คุณจะไปกั้นรั้วปิดทางนั้นไม่ได้!</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">วิธีตรวจสอบก่อนซื้อ</h3>
+                    <p class="mb-4 text-gray-700">วิธีที่ดีที่สุดคือการตรวจสอบ "ด้านหลังโฉนด" (สารบัญจดทะเบียน) ที่สำนักงานที่ดิน</p>
+                    <p class="mb-4 text-gray-700">1. ขอสำเนาโฉนดที่ดินฉบับล่าสุดจากผู้ขาย</p>
+                    <p class="mb-4 text-gray-700">2. นำเลขที่โฉนดไปขอ "ตรวจสอบสารบัญจดทะเบียน" ที่สำนักงานที่ดินในเขตนั้น</p>
+                    <p class="mb-4 text-gray-700">3. เจ้าหน้าที่จะพิมพ์เอกสารด้านหลังโฉนดทั้งหมดมาให้ ให้อ่านอย่างละเอียดว่ามีการจด "ภาระจำยอม" ใดๆ ไว้หรือไม่</p>
+                    <p class="mt-8 p-4 bg-red-50 border-l-4 border-red-400 text-gray-800 rounded-r-lg">
+                        <strong>สำคัญมาก:</strong> อย่าเชื่อเพียงคำพูดของผู้ขาย หรือดูแค่หน้าโฉนด ต้องตรวจสอบด้านหลังโฉนดที่สำนักงานที่ดินเท่านั้น
+                    </p>
+                `
+            },
+            {
+                id: 104,
+                category: "อาญา",
+                categoryTheme: "red",
+                title: "คดีหมิ่นประมาท กับ ดูหมิ่นซึ่งหน้า ต่างกันอย่างไร?",
+                author: "ทนายพีรพล อ.",
+                date: "9 ต.ค. 2567",
+                image_placeholder: "ภาพประกอบ: การฟ้องร้อง",
+                image_text: "ภาพประกอบ: คนสองคนโต้เถียงกัน",
+                imageUrl: "https://placehold.co/600x400/dc2626/ffffff?text=Defamation", // Added Image
+                content: `
+                    <p class="mb-4 text-lg text-gray-700">หลายคนสับสนระหว่าง "หมิ่นประมาท" (Defamation) และ "ดูหมิ่นซึ่งหน้า" (Insult)</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">1. ดูหมิ่นซึ่งหน้า (ลหุโทษ)</h3>
+                    <p class="mb-4 text-gray-700">คือการด่าทอด้วยถ้อยคำหยาบคาย "ต่อหน้า" ผู้ถูกดูหมิ่น เช่น การชี้หน้าด่า, การใช้คำหยาบ แม้ไม่มีบุคคลที่สามได้ยิน ก็ผิดแล้ว</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">2. หมิ่นประมาท (คดีอาญา)</h3>
+                    <p class="mb-4 text-gray-700">คือการ "ใส่ความ" ผู้อื่น "ต่อบุคคลที่สาม" (มีคนอื่นได้ยิน/ได้อ่าน) ในลักษณะที่ทำให้ผู้ถูกหมิ่นประมาทเสียชื่อเสียง ถูกดูหมิ่น หรือถูกเกลียดชัง เช่น การโพสต์เฟซบุ๊กว่า 'นาง ก. เป็นหนี้ไม่ยอมจ่าย'</p>
+                    <p class="mt-8 p-4 bg-red-50 border-l-4 border-red-400 text-gray-800 rounded-r-lg">
+                        <strong>ข้อสำคัญ:</strong> หมิ่นประมาทโดยการโฆษณา (เช่น โพสต์ลงโซเชียล) มีโทษหนักกว่าการพูดปากเปล่า
+                    </p>
+                `
+            },
+            {
+                id: 105,
+                category: "ธุรกิจ",
+                categoryTheme: "yellow",
+                title: "ข้อแตกต่างระหว่าง 'บริษัทจำกัด' และ 'ห้างหุ้นส่วนจำกัด'",
+                author: "ทนายนิชาภา จ.",
+                date: "8 ต.ค. 2567",
+                image_placeholder: "ภาพประกอบ: เอกสารบริษัท",
+                image_text: "ภาพประกอบ: อาคารสำนักงาน",
+                imageUrl: "https://placehold.co/600x400/d97706/ffffff?text=Business+Registration", // Added Image
+                content: `
+                    <p class="mb-4 text-lg text-gray-700">การเลือกโครงสร้างธุรกิจเป็นก้าวแรกที่สำคัญ "บริษัทจำกัด" (Co., Ltd.) และ "ห้างหุ้นส่วนจำกัด" (Ltd. Part.) มีข้อดีข้อเสียต่างกัน</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">1. ห้างหุ้นส่วนจำกัด (หจก.)</h3>
+                    <p class="mb-4 text-gray-700">ต้องมีผู้ก่อตั้งอย่างน้อย 2 คน แบ่งเป็น 2 ประเภท: 1) หุ้นส่วนไม่จำกัดความรับผิด (รับผิดชอบหนี้สินทั้งหมด) และ 2) หุ้นส่วนจำกัดความรับผิด (รับผิดชอบไม่เกินเงินที่ลงหุ้น) ... หจก. ต้องมีหุ้นส่วนประเภทแรกอย่างน้อย 1 คน</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">2. บริษัทจำกัด (บจก.)</h3>
+                    <p class="mb-4 text-gray-700">ต้องมีผู้ก่อตั้งอย่างน้อย 3 คน (ในอนาคตอาจลดเหลือ 2) ผู้ถือหุ้นทุกคน "จำกัดความรับผิด" แค่ส่วนของค่าหุ้นที่ยังจ่ายไม่ครบ (ส่วนใหญ่คือจ่ายครบแล้ว ก็ไม่ต้องรับผิดชอบหนี้บริษัทอีก) ... บริษัทจำกัดมีความน่าเชื่อถือสูงกว่าในการติดต่อธุรกิจ</p>
+                    <p class="mt-8 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-gray-800 rounded-r-lg">
+                        <strong>สรุป:</strong> หากต้องการความน่าเชื่อถือสูงสุดและจำกัดความรับผิดของทุกคน 'บริษัทจำกัด' คือคำตอบ
+                    </p>
+                `
+            },
+            {
+                id: 106,
+                category: "ทรัพย์สินทางปัญญา",
+                categoryTheme: "purple",
+                title: "ลิขสิทธิ์ (Copyright) vs เครื่องหมายการค้า (Trademark)",
+                author: "ทนายอัญชลี ศ.",
+                date: "7 ต.ค. 2567",
+                image_placeholder: "ภาพประกอบ: สัญลักษณ์ IP",
+                image_text: "ภาพประกอบ: © และ ®",
+                imageUrl: "https://placehold.co/600x400/7e22ce/ffffff?text=Copyright+vs+Trademark", // Added Image
+                content: `
+                    <p class="mb-4 text-lg text-gray-700">คนมักใช้สองคำนี้สลับกัน แต่ความหมายต่างกันโดยสิ้นเชิง</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">1. ลิขสิทธิ์ (©)</h3>
+                    <p class="mb-4 text-gray-700">คุ้มครอง "งานสร้างสรรค์" เช่น เพลง, ภาพวาด, บทความ, โค้ดโปรแกรม ... ลิขสิทธิ์เกิดขึ้น "ทันที" ที่สร้างสรรค์ผลงานโดย "ไม่ต้องจดทะเบียน" (แต่การจดแจ้งข้อมูลลิขสิทธิ์มีประโยชน์ในการยืนยันสิทธิ์)</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">2. เครื่องหมายการค้า (™ หรือ ®)</h3>
+                    <p class="mb-4 text-gray-700">คุ้มครอง "แบรนด์" เช่น ชื่อ, โลโก้, สโลแกน ที่ใช้ "แยกแยะสินค้าหรือบริการ" ของเราจากคู่แข่ง ... เครื่องหมายการค้า "ต้องจดทะเบียน" เท่านั้น จึงจะได้รับการคุ้มครองตามกฎหมาย (® คือสัญลักษณ์ของแบรนด์ที่จดทะเบียนแล้ว)</p>
+                    <p class="mt-8 p-4 bg-purple-50 border-l-4 border-purple-400 text-gray-800 rounded-r-lg">
+                        <strong>ตัวอย่าง:</strong> เพลงของ Apple (ลิขสิทธิ์) vs โลโก้ Apple (เครื่องหมายการค้า)
+                    </p>
+                `
+            },
+            {
+                id: 107,
+                category: "ล้มละลาย",
+                categoryTheme: "lawlane",
+                title: "เป็นหนี้เท่าไหร่ ถึงถูกฟ้องล้มละลายได้?",
+                author: "ทนายวรวิทย์ ภ.",
+                date: "6 ต.ค. 2567",
+                image_placeholder: "ภาพประกอบ: หนี้สิน",
+                image_text: "ภาพประกอบ: กราฟตกและเงิน",
+                imageUrl: "https://placehold.co/600x400/003655/ffffff?text=Bankruptcy", // Added Image
+                content: `
+                    <p class="mb-4 text-lg text-gray-700">การถูกฟ้องล้มละลายมีเงื่อนไขที่กฎหมายกำหนดไว้ชัดเจน ไม่ใช่ว่าหนี้ทุกก้อนจะฟ้องได้</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">เงื่อนไขการฟ้องล้มละลาย (โดยสรุป)</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 mb-4">
+                        <li><strong>สำหรับบุคคลธรรมดา:</strong> ต้องเป็นหนี้เจ้าหนี้คนเดียว หรือหลายคนรวมกัน ไม่น้อยกว่า 1,000,000 บาท</li>
+                        <li><strong>สำหรับนิติบุคคล (บริษัท/หจก.):</strong> ต้องเป็นหนี้เจ้าหนี้คนเดียว หรือหลายคนรวมกัน ไม่น้อยกว่า 2,000,000 บาท</li>
+                        <li><strong>เงื่อนไขสำคัญ:</strong> ต้องเป็น "หนี้ที่กำหนดจำนวนได้แน่นอน" และลูกหนี้ต้องมี "ภาวะหนี้สินล้นพ้นตัว" (มีหนี้สินมากกว่าทรัพย์สิน)</li>
+                    </ul>
+                    <p class="mt-8 p-4 bg-lawlane-50 border-l-4 border-lawlane-400 text-gray-800 rounded-r-lg">
+                        <strong>คำแนะนำ:</strong> หากได้รับหมายศาลคดีล้มละลาย ห้ามเพิกเฉยเด็ดขาด ต้องรีบติดต่อทนายความเพื่อสู้คดีหรือเจรจา
+                    </p>
+                `
+            },
+            {
+                id: 108,
+                category: "ภาษี",
+                categoryTheme: "yellow",
+                title: "ภาษีที่ดินและสิ่งปลูกสร้าง ใครต้องจ่ายบ้าง?",
+                author: "ทนายชาคริต ม.",
+                date: "5 ต.ค. 2567",
+                image_placeholder: "ภาพประกอบ: ภาษีที่ดิน",
+                image_text: "ภาพประกอบ: บ้านและโฉนด",
+                imageUrl: "https://placehold.co/600x400/d97706/ffffff?text=Land+Tax", // Added Image
+                content: `
+                    <p class="mb-4 text-lg text-gray-700">ภาษีที่ดินและสิ่งปลูกสร้าง เป็นภาษีที่เจ้าของที่ดินและ/หรือเจ้าของสิ่งปลูกสร้าง (เช่น บ้าน, คอนโด, อาคารพาณิชย์) ต้องชำระให้แก่องค์กรปกครองส่วนท้องถิ่น (เช่น เทศบาล หรือ อบต.) เป็นประจำทุกปี</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">ใครคือผู้เสียภาษี?</h3>
+                    <p class="mb-4 text-gray-700">ผู้ที่เป็น "เจ้าของ" ที่ดินหรือสิ่งปลูกสร้าง ในวันที่ 1 มกราคม ของปีนั้นๆ (ดูชื่อในโฉนดหรือเอกสารสิทธิ์)</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">อัตราภาษี (โดยย่อ)</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 mb-4">
+                        <li><strong>เกษตรกรรม:</strong> อัตราต่ำสุด (มีข้อยกเว้น)</li>
+                        <li><strong>ที่อยู่อาศัย:</strong> อัตราต่ำ (บ้านหลักหลังแรกที่เจ้าของมีชื่อในทะเบียนบ้านและมูลค่าไม่เกิน 50 ล้านบาท มักได้รับการ "ยกเว้น" ภาษี)</li>
+                        <li><strong>อื่นๆ (เช่น พาณิชยกรรม, อุตสาหกรรม):</strong> อัตราสูงกว่าที่อยู่อาศัย</li>
+                        <li><strong>ที่ดินรกร้างว่างเปล่า:</strong> อัตราสูงสุด และจะเพิ่มขึ้นทุก 3 ปี (เพื่อกระตุ้นให้ใช้ประโยชน์)</li>
+                    </ul>
+                `
+            },
+            {
+                id: 109,
+                category: "แรงงาน",
+                categoryTheme: "lawlane",
+                title: "การเลิกจ้างที่ไม่เป็นธรรม คืออะไร?",
+                author: "ทนายสุนีย์ ล.",
+                date: "4 ต.ค. 2567",
+                image_placeholder: "ภาพประกอบ: กฎหมายแรงงาน",
+                image_text: "ภาพประกอบ: คนตกงาน",
+                imageUrl: "https://placehold.co/600x400/003655/ffffff?text=Unfair+Dismissal", // Added Image
+                content: `
+                    <p class="mb-4 text-lg text-gray-700">การเลิกจ้าง (ไล่ออก) มี 2 แบบ คือ "การเลิกจ้างที่เป็นธรรม" และ "การเลิกจ้างที่ไม่เป็นธรรม"</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">1. การเลิกจ้างที่เป็นธรรม</h3>
+                    <p class="mb-4 text-gray-700">เช่น การเลิกจ้างเพราะลูกจ้างทำผิดวินัยร้ายแรง (ทุจริต, ละทิ้งหน้าที่ 3 วันติดต่อกัน, ทำร้ายร่างกาย) ... กรณีนี้ นายจ้าง "ไม่ต้องจ่ายค่าชดเชย"</p>
+                    <p class="mb-4 text-gray-700">หรือ การเลิกจ้างเพราะเหตุผลทางเศรษฐกิจ (ยุบแผนก, ลดต้นทุน) ... กรณีนี้ นายจ้าง "ต้องจ่ายค่าชดเชย" ตามอายุงาน และ "ต้องบอกกล่าวล่วงหน้า" (จ่ายค่าตกใจ)</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">2. การเลิกจ้างที่ไม่เป็นธรรม</h3>
+                    <p class="mb-4 text-gray-700">คือการเลิกจ้าง "โดยไม่มีเหตุผลอันสมควร" หรือกลั่นแกล้ง เช่น เลิกจ้างเพราะไม่ชอบหน้า, เลิกจ้างเพราะลูกจ้างตั้งครรภ์, หรือเลิกจ้างเพราะลูกจ้างไปใช้สิทธิ์เรียกร้องตามกฎหมาย ... กรณีนี้ ลูกจ้างมีสิทธิ์ฟ้องศาลแรงงานเพื่อเรียก "ค่าเสียหายจากการเลิกจ้างไม่เป็นธรรม" เพิ่มเติมจากค่าชดเชยปกติ</p>
+                `
+            },
+            {
+                id: 110,
+                category: "ปกครอง",
+                categoryTheme: "lawlane",
+                title: "'คำสั่งทางปกครอง' คืออะไร และอุทธรณ์อย่างไร?",
+                author: "ทนายธนากร ว.",
+                date: "3 ต.ค. 2567",
+                image_placeholder: "ภาพประกอบ: ศาลปกครอง",
+                image_text: "ภาพประกอบ: ตึกราชการ",
+                imageUrl: "https://placehold.co/600x400/003655/ffffff?text=Admin+Order", // Added Image
+                content: `
+                    <p class="mb-4 text-lg text-gray-700">"คำสั่งทางปกครอง" คือการใช้อำนาจของเจ้าหน้าที่รัฐ ที่มีผลกระทบต่อสิทธิของเราโดยตรง เช่น คำสั่งรื้อถอนอาคาร, คำสั่งไม่อนุญาตให้ก่อสร้าง, คำสั่งพักใช้ใบอนุญาต, หรือคำสั่งลงโทษทางวินัย</p>
+                    <h3 class="text-2xl font-bold text-gray-900 mt-6 mb-3">เมื่อไม่เห็นด้วย ต้องทำอย่างไร?</h3>
+                    <p class="mb-4 text-gray-700">หากได้รับคำสั่งทางปกครองที่ไม่ชอบด้วยกฎหมายหรือไม่เป็นธรรม คุณมีสิทธิ์ "อุทธรณ์" คำสั่งนั้น</p>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 mb-4">
+                        <li><strong>ขั้นตอนที่ 1 (อุทธรณ์ภายใน):</strong> โดยทั่วไป ต้องยื่นอุทธรณ์ต่อ "หน่วยงานที่ออกคำสั่ง" หรือ "หน่วยงานกำกับดูแลที่สูงขึ้นไป" (เช่น อุทธรณ์คำสั่งของเทศบาลต่อนายกเทศมนตรี หรือผู้ว่าราชการจังหวัด)</li>
+                        <li><strong>ตรวจสอบระยะเวลา:</strong> กฎหมายมักกำหนดเวลาอุทธรณ์ไว้สั้นมาก เช่น ภายใน 15 วัน หรือ 30 วัน นับแต่ได้รับแจ้งคำสั่ง</li>
+                        <li><strong>ขั้นตอนที่ 2 (ฟ้องศาลปกครอง):</strong> หากผลการอุทธรณ์ยังไม่เป็นที่พอใจ (หรือหน่วยงานไม่ตอบกลับ) ขั้นตอนต่อไปคือการ "ฟ้องคดีต่อศาลปกครอง"</li>
+                    </ul>
+                `
+            }
+        ];
+
+        // --- NEW MOCK TASK DATA ---
+        const MOCK_TASK_DATA = [
+            { id: 'task-001', type: 'doc_review', client: 'คุณสมหญิง', status: 'pending_quote', received: '10 นาทีที่แล้ว', details: 'ตรวจสอบสัญญาเช่า', clientEmail: 'somying@example.com', docUrl: 'mock_contract_somying.pdf', notes: 'ขอให้ช่วยดูสัญญาเช่าคอนโด 1 ปีค่ะ ว่ามีข้อไหนเอาเปรียบผู้เช่าไหม' },
+            { id: 'task-002', type: 'consult_confirm', client: 'คุณปิติ', status: 'pending_confirm', time: 'พรุ่งนี้ 10:00 น.', details: 'คดีมรดก', clientEmail: 'piti@example.com', docUrl: null, notes: 'นัดปรึกษา VDO Call เรื่องการแบ่งมรดกที่ดิน' },
+            { id: 'task-003', type: 'new_chat', client: 'คุณมานี', status: 'unread', received: '1 ชั่วโมงที่แล้ว', details: 'สอบถามเบื้องต้น คดีที่ดิน', clientEmail: 'manee@example.com', docUrl: null, notes: 'ที่ดินข้างบ้านรุกล้ำเข้ามา 1 เมตร ต้องทำยังไงดีคะ?' },
+            { id: 'task-004', type: 'doc_review', client: 'คุณวิชัย', status: 'pending_quote', received: '2 ชั่วโมงที่แล้ว', details: 'ตรวจสอบสัญญาจ้างงาน', clientEmail: 'wichai@example.com', docUrl: 'mock_contract_wichai.pdf', notes: 'เพิ่งได้งานใหม่ครับ บริษัทส่งสัญญาจ้างมาให้เซ็น 15 หน้า ช่วยตรวจสอบข้อห้ามหลังลาออก (Non-compete) ให้หน่อยครับว่ายุติธรรมไหม' },
+            { id: 'task-005', type: 'consult_confirm', client: 'คุณสุนีย์', status: 'in_progress', time: 'วันนี้ 14:00 น.', details: 'ปรึกษาคดีแรงงาน', clientEmail: 'sunee@example.com', docUrl: null, notes: 'ปรึกษาเรื่องการเลิกจ้างไม่เป็นธรรม (In Progress)' },
+            { id: 'task-006', type: 'doc_review', client: 'คุณธนากร', status: 'completed', received: '1 วันที่แล้ว', details: 'ตรวจสอบสัญญา NDA', clientEmail: 'thanakorn@example.com', docUrl: 'mock_contract_nda.pdf', notes: 'ตรวจสอบ NDA เรียบร้อย ส่งคืนลูกค้าแล้ว' }
+        ];
+
+
+        // --- PAGE RENDERING FUNCTIONS ---
+
+        /**
+         * Renders the article detail page based on ID.
+         * @param {number} articleId - The ID of the article to render.
+         */
+        function renderArticleDetailPage(articleId) {
+            const article = MOCK_ARTICLE_LIST_DATA.find(a => a.id === articleId);
+            
+            if (!article) {
+                ARTICLE_DETAIL_VIEW.innerHTML = `<p class="text-red-500 text-center">ไม่พบบทความ (ID: ${articleId})</p>`;
+                return;
+            }
+
+            const articleHtml = `
+                <section class="max-w-4xl mx-auto bg-white p-6 md:p-12 rounded-3xl shadow-2xl border border-gray-100">
+                    <!-- Category Badge -->
+                    <span class="bg-${article.categoryTheme}-100 text-${article.categoryTheme}-800 text-sm font-medium px-3 py-1 rounded-full">${article.category}</span>
+                    
+                    <!-- Title -->
+                    <h1 class="text-4xl md:text-5xl font-extrabold my-4 leading-tight text-gray-900">
+                        ${article.title}
+                    </h1>
+                    
+                    <!-- Meta Info -->
+                    <div class="flex items-center text-gray-500 mb-6">
+                        <span>โดย ${article.author}</span>
+                        <span class="mx-2">|</span>
+                        <span>${article.date}</span>
+                    </div>
+                    
+                    <!-- Image Placeholder -->
+                    <div class="w-full h-64 md:h-96 bg-gray-100 rounded-2xl overflow-hidden mb-8">
+                        <img src="${article.imageUrl}" alt="${article.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400/cccccc/969696?text=Image+Error'">
+                    </div>
+
+                    <!-- Article Content -->
+                    <div class="prose prose-lg max-w-none text-gray-800">
+                        ${article.content}
+                    </div>
+                    
+                    <!-- Back Button -->
+                    <div class="mt-12 pt-6 border-t border-gray-200">
+                        <button onclick="return loadView('article-list')" class="text-lawlane-600 font-medium hover:underline">
+                            &larr; กลับไปหน้ารวมบทความ
+                        </button>
+                    </div>
+                </section>
+            `;
+            ARTICLE_DETAIL_VIEW.innerHTML = articleHtml;
+        }
+        
+        /**
+         * Renders the HTML for a single article card in the list view.
+         * @param {object} article - The article data.
+         * @returns {string} - HTML string.
+         */
+        function renderArticleCardForList(article) {
+            return `
+                <!-- Article Card -->
+                <div class="group bg-white rounded-2xl shadow-xl hover:shadow-2xl transition duration-300 overflow-hidden border border-gray-100 flex flex-col">
+                    <div class="h-48 bg-gray-100 rounded-t-2xl overflow-hidden">
+                        <img src="${article.imageUrl}" alt="${article.title}" class="w-full h-full object-cover transition duration-300 group-hover:scale-105" onerror="this.src='https://placehold.co/600x400/cccccc/969696?text=Image+Error'">
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <span class="bg-${article.categoryTheme}-100 text-${article.categoryTheme}-800 text-xs font-medium px-2.5 py-0.5 rounded-full self-start mb-3">${article.category}</span>
+                        <h3 class="text-xl font-bold text-gray-900 mb-3 flex-grow">${article.title}</h3>
+                        <p class="text-sm text-gray-500 mb-4">${article.author} • ${article.date}</p>
+                        <button onclick="return loadView('article-detail', ${article.id})" class="font-semibold text-${article.categoryTheme}-600 hover:text-${article.categoryTheme}-800 transition self-start">
+                            อ่านต่อ &rarr;
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        /**
+         * Renders the article list page, categorized.
+         */
+        function renderArticleListPage() {
+            const categories = ['all', ...new Set(MOCK_ARTICLE_LIST_DATA.map(a => a.category))];
+            
+            // --- 1. Create Filter Buttons HTML ---
+            let filterButtonsHtml = categories.map(category => {
+                const isAll = category === 'all';
+                
+                // Use lawlane-600 for active state always.
+                const baseClasses = `filter-btn px-4 py-2 rounded-full font-medium transition duration-200 border-2`;
+                const activeClasses = `bg-lawlane-600 text-white border-lawlane-600`;
+                const inactiveClasses = `bg-white text-gray-700 border-gray-200 hover:bg-gray-50`;
+
+                return `
+                    <button 
+                        class="${baseClasses} ${isAll ? activeClasses : inactiveClasses}"
+                        data-category="${category}">
+                        ${isAll ? 'บทความทั้งหมด' : category}
+                    </button>
+                `;
+            }).join('');
+
+            // --- 2. Create Initial Article Grid HTML ---
+            const allArticlesHtml = MOCK_ARTICLE_LIST_DATA.map(renderArticleCardForList).join('');
+
+            // --- 3. Create Main Page HTML ---
+            let listHtml = `
+                <section class="max-w-6xl mx-auto">
+                    <h1 class="text-4xl md:text-5xl font-extrabold mb-8 leading-tight text-lawlane-800 text-center">
+                        บทความกฎหมายน่ารู้
+                    </h1>
+                    
+                    <!-- Filter Section -->
+                    <div id="article-filter-buttons" class="flex flex-wrap justify-center gap-3 mb-10">
+                        ${filterButtonsHtml}
+                    </div>
+                    
+                    <!-- Article Grid -->
+                    <div id="article-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        ${allArticlesHtml}
+                    </div>
+                </section>
+            `;
+            
+            ARTICLE_LIST_VIEW.innerHTML = listHtml;
+            
+            // --- 4. Attach Event Listeners to Filters ---
+            attachArticleFilterListeners();
+        }
+
+        /**
+         * Attaches listeners to the article filter buttons.
+         */
+        function attachArticleFilterListeners() {
+            const filterContainer = document.getElementById('article-filter-buttons');
+            const articleGrid = document.getElementById('article-grid');
+            
+            if (!filterContainer || !articleGrid) return;
+
+            filterContainer.addEventListener('click', (e) => {
+                const button = e.target.closest('button.filter-btn');
+                if (!button) return;
+                
+                const selectedCategory = button.dataset.category;
+
+                // 1. Update button styles
+                const allButtons = filterContainer.querySelectorAll('button.filter-btn');
+                allButtons.forEach(btn => {
+                    // Reset all to inactive
+                    btn.classList.remove('bg-lawlane-600', 'text-white', 'border-lawlane-600');
+                    btn.classList.add('bg-white', 'text-gray-700', 'border-gray-200', 'hover:bg-gray-50');
+                });
+                
+                // Set active on clicked button
+                button.classList.add('bg-lawlane-600', 'text-white', 'border-lawlane-600');
+                button.classList.remove('bg-white', 'text-gray-700', 'border-gray-200', 'hover:bg-gray-50');
+
+                // 2. Filter and re-render articles
+                let filteredArticles;
+                if (selectedCategory === 'all') {
+                    filteredArticles = MOCK_ARTICLE_LIST_DATA;
+                } else {
+                    filteredArticles = MOCK_ARTICLE_LIST_DATA.filter(a => a.category === selectedCategory);
+                }
+                
+                const filteredHtml = filteredArticles.length > 0 ? 
+                                     filteredArticles.map(renderArticleCardForList).join('') : 
+                                     `<p class="text-center text-gray-600 md:col-span-2 lg:col-span-3">ไม่พบบทความในหมวดหมู่นี้</p>`;
+                
+                articleGrid.innerHTML = filteredHtml;
+            });
+        }
+
+        /**
+         * Renders the services page content.
+         */
+        function renderServicesPage() {
+            const servicesHtml = `
+                <section class="max-w-5xl mx-auto bg-white p-6 md:p-12 rounded-3xl shadow-2xl border border-lawlane-100">
+                    <h2 class="text-4xl md:text-5xl font-extrabold mb-8 leading-tight text-lawlane-800 text-center">
+                        บริการของเรา
+                    </h2>
+                    <p class="text-xl text-gray-600 mb-12 text-center">
+                        Lawlane นำเสนอบริการทางกฎหมายที่หลากหลาย รวดเร็ว และโปร่งใส
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Service Card 1: ร่างสัญญา -->
+                        <div class="bg-lawlane-50 p-6 rounded-2xl shadow-lg border-2 border-lawlane-200 hover:shadow-xl transition duration-300">
+                            <div class="text-lawlane-600 mb-4">
+                                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            </div>
+                            <h3 class="text-2xl font-bold text-gray-900 mb-3">ร่างและตรวจสอบสัญญา</h3>
+                            <p class="text-gray-700 mb-4">
+                                บริการร่างสัญญา, ตรวจสอบสัญญา, และให้คำปรึกษาข้อตกลงทางธุรกิจ สัญญาจ้างงาน สัญญาซื้อขาย
+                            </p>
+                            <button onclick="return loadView('document-review')" class="font-semibold text-lawlane-600 hover:text-lawlane-800 transition">เรียนรู้เพิ่มเติม &rarr;</button>
+                        </div>
+
+                        <!-- Service Card 2: ปรึกษาคดี -->
+                        <div class="bg-green-50 p-6 rounded-2xl shadow-lg border-2 border-green-200 hover:shadow-xl transition duration-300">
+                            <div class="text-green-600 mb-4">
+                                <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            </div>
+                            <h3 class="text-2xl font-bold text-gray-900 mb-3">ปรึกษาคดีความ</h3>
+                            <p class="text-gray-700 mb-4">
+                                รับคำปรึกษาจากทนายผู้เชี่ยวชาญเฉพาะทาง ทั้งคดีแพ่ง, อาญา, ครอบครัว, และแรงงาน
+                            </p>
+                            
+                            <button onclick="return loadView('search-results')" class="font-semibold text-green-600 hover:text-green-800 transition">เรียนรู้เพิ่มเติม &rarr;</button>
+                        </div>
+
+                        <!-- Service Card 3: จดทะเบียนบริษัท -->
+                        <div class="bg-yellow-50 p-6 rounded-2xl shadow-lg border-2 border-yellow-200 hover:shadow-xl transition duration-300">
+                            <div class="text-yellow-600 mb-4">
+                               <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                            </div>
+                            <h3 class="text-2xl font-bold text-gray-900 mb-3">จดทะเบียนธุรกิจ</h3>
+                            <p class="text-gray-700 mb-4">
+                                บริการจดทะเบียนบริษัท, ห้างหุ้นส่วนจำกัด, เครื่องหมายการค้า และขอใบอนุญาตต่างๆ
+                            </p>
+                            <button onclick="return loadView('biz-reg')" class="font-semibold text-yellow-600 hover:text-yellow-800 transition">เรียนรู้เพิ่มเติม &rarr;</button>
+                        </div>
+                        
+                        
+
+                    </div>
+
+                    <!-- CTA Back to Marketplace -->
+                    <div class="mt-12 pt-6 border-t border-gray-200 text-center">
+                        <h3 class="text-2xl font-bold text-lawlane-600 mb-3">เริ่มต้นปรึกษาทนายความของคุณ</h3>
+                        <button onclick="return loadView('search-results')" class="mt-4 px-6 py-3 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300 transform hover:scale-[1.05]">
+                            กลับหน้าค้นหาทนาย &rarr;
+                        </button>
+                    </div>
+                </section>
+            `;
+            SERVICES_VIEW.innerHTML = servicesHtml;
+        }
+        
+        /**
+         * Renders the dedicated document review service page.
+         */
+        function renderDocumentReviewPage() {
+            const docReviewHtml = `
+                <section class="max-w-5xl mx-auto bg-white p-6 md:p-12 rounded-3xl shadow-2xl border border-lawlane-100">
+                    <!-- Header -->
+                    <div class="mb-10 text-center">
+                        <h2 class="text-4xl md:text-5xl font-extrabold mb-4 leading-tight text-lawlane-800">
+                            บริการร่างและตรวจสอบเอกสาร
+                        </h2>
+                        <p class="text-xl text-gray-600">
+                            มั่นใจก่อนลงนาม... ให้ทนายผู้เชี่ยวชาญดูแลเอกสารสำคัญของคุณ
+                        </p>
+                    </div>
+
+                    <!-- How It Works Section -->
+                    <div class="mb-12 p-6 bg-gray-50 rounded-2xl border">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-6 text-center">ขั้นตอนการรับบริการ (ง่ายๆ ใน 3 ขั้นตอน)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                            <div class="flex flex-col items-center">
+                                <div class="flex items-center justify-center w-16 h-16 rounded-full bg-lawlane-600 text-white text-2xl font-bold mb-3 shadow-lg">1</div>
+                                <h4 class="text-lg font-semibold text-gray-800">อัปโหลดเอกสาร</h4>
+                                <p class="text-sm text-gray-600">ส่งเอกสาร (เช่น .pdf, .docx) ที่คุณต้องการให้ตรวจสอบ หรือระบุความต้องการในการร่างเอกสารใหม่</p>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="flex items-center justify-center w-16 h-16 rounded-full bg-lawlane-600 text-white text-2xl font-bold mb-3 shadow-lg">2</div>
+                                <h4 class="text-lg font-semibold text-gray-800">ทนายประเมินราคา</h4>
+                                <p class="text-sm text-gray-600">ทนายความจะประเมินขอบเขตงานและแจ้งอัตราค่าบริการที่ชัดเจนให้คุณทราบก่อนเริ่มงาน</p>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="flex items-center justify-center w-16 h-16 rounded-full bg-lawlane-600 text-white text-2xl font-bold mb-3 shadow-lg">3</div>
+                                <h4 class="text-lg font-semibold text-gray-800">รับเอกสารและคำปรึกษา</h4>
+                                <p class="text-sm text-gray-600">รับเอกสารที่ตรวจสอบ/ร่างเสร็จสมบูรณ์ พร้อมคำอธิบายข้อควรระวังทางกฎหมายจากทนาย</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- What We Cover Section -->
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-6">ประเภทเอกสารที่เราเชี่ยวชาญ</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div class="flex items-center p-4 bg-lawlane-50 rounded-lg border border-lawlane-200">
+                                <span class="mr-3 text-lawlane-600">📝</span>
+                                <span class="text-gray-800 font-medium">สัญญาทางธุรกิจ (MOU, NDA, สัญญาซื้อขาย)</span>
+                            </div>
+                            <div class="flex items-center p-4 bg-lawlane-50 rounded-lg border border-lawlane-200">
+                                <span class="mr-3 text-lawlane-600">🤝</span>
+                                <span class="text-gray-800 font-medium">สัญญาจ้างงาน / สัญญาจ้างทำของ</span>
+                            </div>
+                            <div class="flex items-center p-4 bg-lawlane-50 rounded-lg border border-lawlane-200">
+                                <span class="mr-3 text-lawlane-600">🏡</span>
+                                <span class="text-gray-800 font-medium">สัญญาเช่า / สัญญาจะซื้อจะขายอสังหาฯ</span>
+                            </div>
+                            <div class="flex items-center p-4 bg-lawlane-50 rounded-lg border border-lawlane-200">
+                                <span class="mr-3 text-lawlane-600">📜</span>
+                                <span class="text-gray-800 font-medium">พินัยกรรม / เอกสารแบ่งมรดก</span>
+                            </div>
+                            <div class="flex items-center p-4 bg-lawlane-50 rounded-lg border border-lawlane-200">
+                                <span class="mr-3 text-lawlane-600">⚖️</span>
+                                <span class="text-gray-800 font-medium">คำฟ้อง / คำให้การ / เอกสารทางคดี</span>
+                            </div>
+                            <div class="flex items-center p-4 bg-lawlane-50 rounded-lg border border-lawlane-200">
+                                <span class="mr-3 text-lawlane-600">📄</span>
+                                <span class="text-gray-800 font-medium">เอกสารอื่นๆ ตามที่ร้องขอ</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CTA and Back Button -->
+                    <div class="mt-12 pt-6 border-t border-gray-200 text-center">
+                        <h3 class="text-2xl font-bold text-lawlane-600 mb-4">อัตราค่าบริการเริ่มต้น 1,500 บาท</h3>
+                        <p class="text-gray-600 mb-6">(ขึ้นอยู่กับความซับซ้อนของเอกสาร)</p>
+                        <button onclick="return loadView('doc-upload')" class="px-8 py-4 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300 transform hover:scale-[1.05]">
+                            เริ่มประเมินราคา (อัปโหลดเอกสาร)
+                        </button>
+                        <button onclick="return loadView('services')" class="mt-4 block mx-auto text-sm text-gray-600 hover:text-lawlane-600 transition">
+                            &larr; กลับไปหน้าบริการทั้งหมด
+                        </button>
+                    </div>
+                </section>
+            `;
+            DOCUMENT_REVIEW_VIEW.innerHTML = docReviewHtml;
+        }
+
+        /**
+         * Renders the document upload page.
+         */
+        function renderDocumentUploadPage() {
+            const uploadHtml = `
+                <section class="max-w-3xl mx-auto bg-white p-6 md:p-12 rounded-3xl shadow-2xl border border-lawlane-100">
+                    <!-- Header -->
+                    <div class="mb-8 text-center">
+                        <h2 class="text-3xl md:text-4xl font-extrabold mb-3 text-lawlane-800">
+                            ประเมินราคาบริการเอกสาร
+                        </h2>
+                        <p class="text-lg text-gray-600">
+                            อัปโหลดไฟล์ของคุณ (รองรับ .pdf, .doc, .docx)
+                        </p>
+                    </div>
+
+                    <!-- File Drop Area -->
+                    <div id="file-drop-area" class="file-drop-area border-4 border-dashed border-gray-300 rounded-2xl p-12 text-center cursor-pointer">
+                        <input type="file" id="file-input" class="hidden" multiple accept=".pdf,.doc,.docx">
+                        <svg class="mx-auto h-16 w-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-4-4V7a4 4 0 014-4h.5A2.5 2.5 0 0110 5.5V7m0 0v11m0-11a2 2 0 012 2v2m-2-2a2 2 0 00-2-2H7m10 11v-3m0 0a2 2 0 00-2-2H7m10 3a2 2 0 01-2 2H7m10 3v-3m0 0a2 2 0 00-2-2H7"></path></svg>
+                        <p class="mt-4 text-lg font-semibold text-gray-700">ลากไฟล์มาวางที่นี่</p>
+                        <p class="text-sm text-gray-500">หรือ <span class="font-medium text-lawlane-600 hover:underline">คลิกเพื่อเลือกไฟล์</span></p>
+                        <p id="file-name" class="mt-4 text-sm text-gray-800 font-medium"></p>
+                    </div>
+
+                    <!-- Details Form -->
+                    <div class="mt-8">
+                        <label for="doc-details" class="block text-lg font-medium text-gray-800 mb-2">อธิบายความต้องการ (ไม่บังคับ)</label>
+                        <textarea id="doc-details" rows="4" class="w-full p-4 rounded-2xl border-2 border-gray-200 focus:border-lawlane-500 focus:ring-2 focus:ring-lawlane-200 transition outline-none" placeholder="เช่น 'ต้องการให้ตรวจสอบสัญญาจ้างงาน เน้นข้อเสียเปรียบ', 'ร่างสัญญาซื้อขายที่ดิน...'"></textarea>
+                    </div>
+
+                    <!-- CTA and Back Button -->
+                    <div class="mt-10 pt-6 border-t border-gray-200 text-center">
+                        <button id="submit-doc-button" class="w-full px-8 py-4 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition duration-300 transform hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed">
+                            ส่งประเมินราคา
+                        </button>
+                        <button onclick="return loadView('document-review')" class="mt-4 block mx-auto text-sm text-gray-600 hover:text-lawlane-600 transition">
+                            &larr; กลับไปหน้าบริการ
+                        </button>
+                    </div>
+                </section>
+            `;
+            DOC_UPLOAD_VIEW.innerHTML = uploadHtml;
+            attachUploadListeners(); // Attach event listeners for the upload logic
+        }
+
+        /**
+         * Attaches event listeners for the file upload page. (Now powered by Gemini)
+         */
+        function attachUploadListeners() {
+            const dropArea = document.getElementById('file-drop-area');
+            const fileInput = document.getElementById('file-input');
+            const fileNameDisplay = document.getElementById('file-name');
+            const submitButton = document.getElementById('submit-doc-button');
+
+            if (!dropArea) return; // Exit if elements aren't rendered yet
+
+            const highlight = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropArea.classList.add('drag-over');
+            };
+
+            const unhighlight = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropArea.classList.remove('drag-over');
+            };
+
+            const handleDrop = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropArea.classList.remove('drag-over');
+                const files = e.dataTransfer.files;
+                fileInput.files = files;
+                updateFileName(files);
+            };
+
+            const updateFileName = (files) => {
+                if (files.length > 0) {
+                    fileNameDisplay.textContent = files.length > 1 ? `${files.length} ไฟล์ถูกเลือก` : files[0].name;
+                    submitButton.disabled = false;
+                } else {
+                    fileNameDisplay.textContent = '';
+                    submitButton.disabled = true;
+                }
+            };
+
+            dropArea.addEventListener('dragenter', highlight);
+            dropArea.addEventListener('dragover', highlight);
+            dropArea.addEventListener('dragleave', unhighlight);
+            dropArea.addEventListener('drop', handleDrop);
+
+            dropArea.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                updateFileName(e.target.files);
+            });
+            
+            submitButton.addEventListener('click', async () => {
+                const files = fileInput.files;
+                const details = document.getElementById('doc-details').value;
+                const fileName = files.length > 0 ? files[0].name : 'document.pdf'; // Use default if no file
+                
+                if (files.length === 0 && details.trim() === '') {
+                     showToast('กรุณาเลือกไฟล์ หรือ อธิบายความต้องการ', 'error');
+                     return;
+                }
+                
+                // Disable button and show loading
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<div class="loader mx-auto"></div>';
+
+                try {
+                    const systemPrompt = `You are a legal document screener for Lawlane. 
+A user has uploaded a file and provided a description. 
+Your job is to provide a brief (1-2 sentences), professional acknowledgment in Thai. 
+Confirm what you will be looking for based on their request.
+End by saying a lawyer will contact them with a quote shortly.
+Example: 'ได้รับไฟล์ [filename] แล้วครับ จากคำขอของคุณ [user's request], ทีมทนายจะตรวจสอบ [document type] โดยเน้น [details] และจะติดต่อกลับเพื่อแจ้งใบเสนอราคาเร็วๆ นี้ครับ'`;
+
+                    const userPrompt = `User has uploaded a file named: '${fileName}'. 
+The user's request is: '${details || 'โปรดตรวจสอบเอกสารนี้'}'`;
+                    
+                    const userContent = [{ parts: [{ text: userPrompt }] }];
+
+                    const aiResponse = await callGeminiApi(userContent, systemPrompt);
+
+                    // Show AI response as success
+                    showToast(aiResponse, 'success');
+                    
+                    console.log("Simulated Doc Review Submission:", { fileName, details, aiResponse });
+                    
+                    // Redirect to homepage after success
+                    setTimeout(() => {
+                        loadView('marketplace'); 
+                    }, 4000); // Give user time to read the toast
+
+                } catch (error) {
+                    console.error("Doc Review AI Error:", error);
+                    showToast('ส่งไฟล์ประเมินราคาสำเร็จ! (AI เกิดข้อผิดพลาด)', 'error'); // Fallback
+                    setTimeout(() => {
+                        loadView('marketplace');
+                    }, 1500);
+                } finally {
+                    // Restore button
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = 'ส่งประเมินราคา';
+                }
+            });
+
+            // Initially disable submit button
+            submitButton.disabled = true;
+        }
+        
+        /**
+         * Renders the Business Registration service page.
+         */
+        function renderBizRegPage() {
+            const bizRegHtml = `
+                <section class="max-w-5xl mx-auto bg-white p-6 md:p-12 rounded-3xl shadow-2xl border border-yellow-200">
+                    <!-- Header -->
+                    <div class="mb-10 text-center">
+                        <h2 class="text-4xl md:text-5xl font-extrabold mb-4 leading-tight text-yellow-800">
+                            บริการจดทะเบียนธุรกิจ
+                        </h2>
+                        <p class="text-xl text-gray-600 mb-12 text-center">
+                            เริ่มต้นธุรกิจของคุณอย่างถูกต้องและรวดเร็วกับเรา
+                        </p>
+                    </div>
+
+                    <!-- What We Cover Section -->
+                    <div class="mb-12">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-6 text-center">บริการของเราครอบคลุม</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div class="p-6 bg-yellow-50 rounded-2xl border border-yellow-200 text-center shadow-lg">
+                                <span class="text-4xl">🏢</span>
+                                <h4 class="text-xl font-bold text-gray-800 mt-3">จดทะเบียนบริษัทจำกัด</h4>
+                                <p class="text-sm text-gray-600 mt-1">เหมาะสำหรับธุรกิจทั่วไปที่ต้องการความน่าเชื่อถือ</p>
+                            </div>
+                            <div class="p-6 bg-yellow-50 rounded-2xl border border-yellow-200 text-center shadow-lg">
+                                <span class="text-4xl">🤝</span>
+                                <h4 class="text-xl font-bold text-gray-800 mt-3">จดทะเบียนห้างหุ้นส่วน</h4>
+                                <p class="text-sm text-gray-600 mt-1">สำหรับธุรกิจขนาดเล็กที่มีผู้ร่วมก่อตั้ง 2 คนขึ้นไป</p>
+                            </div>
+                            <div class="p-6 bg-yellow-50 rounded-2xl border border-yellow-200 text-center shadow-lg">
+                                <span class="text-4xl">®️</span>
+                                <h4 class="text-xl font-bold text-gray-800 mt-3">จดเครื่องหมายการค้า</h4>
+                                <p class="text-sm text-gray-600 mt-1">ปกป้องแบรนด์และโลโก้ของคุณ</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- How It Works Section -->
+                    <div class="mb-12 p-6 bg-gray-50 rounded-2xl border">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-6 text-center">ขั้นตอนการรับบริการ</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-center">
+                            <div class="flex flex-col items-center">
+                                <div class="flex items-center justify-center w-16 h-16 rounded-full bg-yellow-600 text-white text-2xl font-bold mb-3 shadow-lg">1</div>
+                                <h4 class="text-lg font-semibold text-gray-800">กรอกข้อมูล</h4>
+                                <p class="text-sm text-gray-600">กรอกแบบฟอร์มข้อมูลธุรกิจเบื้องต้น</p>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="flex items-center justify-center w-16 h-16 rounded-full bg-yellow-600 text-white text-2xl font-bold mb-3 shadow-lg">2</div>
+                                <h4 class="text-lg font-semibold text-gray-800">ทนายติดต่อกลับ</h4>
+                                <p class="text-sm text-gray-600">ทนายตรวจสอบข้อมูลและติดต่อกลับเพื่อยืนยัน</p>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="flex items-center justify-center w-16 h-16 rounded-full bg-yellow-600 text-white text-2xl font-bold mb-3 shadow-lg">3</div>
+                                <h4 class="text-lg font-semibold text-gray-800">ชำระค่าบริการ</h4>
+                                <p class="text-sm text-gray-600">ชำระค่าธรรมเนียมและค่าบริการ</p>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="flex items-center justify-center w-16 h-16 rounded-full bg-yellow-600 text-white text-2xl font-bold mb-3 shadow-lg">4</div>
+                                <h4 class="text-lg font-semibold text-gray-800">รอรับเอกสาร</h4>
+                                <p class="text-sm text-gray-600">ทนายดำเนินการจดทะเบียนและส่งมอบเอกสาร</D>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CTA and Back Button -->
+                    <div class="mt-12 pt-6 border-t border-gray-200 text-center">
+                        <h3 class="text-2xl font-bold text-yellow-700 mb-4">อัตราค่าบริการเริ่มต้น 3,500 บาท</h3>
+                        <p class="text-gray-600 mb-6">(ไม่รวมค่าธรรมเนียมกรมพัฒนาธุรกิจการค้า)</p>
+                        <button onclick="return loadView('biz-reg-form')" class="px-8 py-4 bg-yellow-600 text-white font-bold rounded-full shadow-lg hover:bg-yellow-700 transition duration-300 transform hover:scale-[1.05]">
+                            เริ่มดำเนินการจดทะเบียน
+                        </button>
+                        <button onclick="return loadView('services')" class="mt-4 block mx-auto text-sm text-gray-600 hover:text-lawlane-600 transition">
+                            &larr; กลับไปหน้าบริการทั้งหมด
+                        </button>
+                    </div>
+                </section>
+            `;
+            BIZ_REG_VIEW.innerHTML = bizRegHtml;
+        }
+
+        /**
+         * Renders the Business Registration Form page.
+         */
+        function renderBizRegFormPage() {
+            const formHtml = `
+                <section class="max-w-3xl mx-auto bg-white p-6 md:p-12 rounded-3xl shadow-2xl border border-yellow-200">
+                    <!-- Header -->
+                    <div class="mb-8 text-center">
+                        <h2 class="text-3xl md:text-4xl font-extrabold mb-3 text-yellow-800">
+                            แบบฟอร์มจดทะเบียนธุรกิจ
+                        </h2>
+                        <p class="text-lg text-gray-600">
+                            กรุณากรอกข้อมูลเบื้องต้นเพื่อเริ่มดำเนินการ
+                        </p>
+                    </div>
+
+                    <!-- Registration Form -->
+                    <form id="biz-reg-form" class="space-y-6">
+                        <div>
+                            <label for="reg-type" class="block text-lg font-medium text-gray-800 mb-2">1. ประเภทบริการที่ต้องการ</label>
+                            <select id="reg-type" class="w-full p-4 rounded-xl border-2 border-gray-200 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 transition outline-none">
+                                <option value="">-- กรุณาเลือก --</option>
+                                <option value="company">จดทะเบียนบริษัทจำกัด</option>
+                                <option value="partnership">จดทะเบียนห้างหุ้นส่วนจำกัด</option>
+                                <option value="trademark">จดเครื่องหมายการค้า</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="company-name" class="block text-lg font-medium text-gray-800 mb-2">2. ชื่อธุรกิจที่ต้องการ (อย่างน้อย 1 ชื่อ)</label>
+                            <input type="text" id="company-name" class="w-full p-4 rounded-xl border-2 border-gray-200 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 transition outline-none" placeholder="เช่น บริษัท ลอว์เลน จำกัด">
+                        </div>
+                        
+                        <div>
+                            <label for="contact-name" class="block text-lg font-medium text-gray-800 mb-2">3. ชื่อผู้ติดต่อ</label>
+                            <input type="text" id="contact-name" class="w-full p-4 rounded-xl border-2 border-gray-200 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 transition outline-none" placeholder="สมชาย ใจดี">
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="contact-email" class="block text-lg font-medium text-gray-800 mb-2">4. อีเมล</label>
+                                <input type="email" id="contact-email" class="w-full p-4 rounded-xl border-2 border-gray-200 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 transition outline-none" placeholder="example@gmail.com">
+                            </div>
+                            <div>
+                                <label for="contact-phone" class="block text-lg font-medium text-gray-800 mb-2">5. เบอร์โทรศัพท์</label>
+                                <input type="tel" id="contact-phone" class="w-full p-4 rounded-xl border-2 border-gray-200 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-200 transition outline-none" placeholder="081-234-5678">
+                            </div>
+                        </div>
+
+                        <!-- CTA and Back Button -->
+                        <div class="mt-10 pt-6 border-t border-gray-200 text-center">
+                            <button type="submit" class="w-full px-8 py-4 bg-yellow-600 text-white font-bold rounded-full shadow-lg hover:bg-yellow-700 transition duration-300 transform hover:scale-[1.02]">
+                                ส่งข้อมูลให้ทนายติดต่อกลับ
+                            </button>
+                            <button type="button" onclick="return loadView('biz-reg')" class="mt-4 block mx-auto text-sm text-gray-600 hover:text-lawlane-600 transition">
+                            &larr; กลับไปหน้าบริการ
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            `;
+            BIZ_REG_FORM_VIEW.innerHTML = formHtml;
+            
+            // Attach form submission listener
+            document.getElementById('biz-reg-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const regType = document.getElementById('reg-type').value;
+                const companyName = document.getElementById('company-name').value;
+                const contactName = document.getElementById('contact-name').value;
+                const contactEmail = document.getElementById('contact-email').value;
+                const contactPhone = document.getElementById('contact-phone').value;
+                
+                if (!regType || !companyName || !contactName || !contactEmail || !contactPhone) {
+                    showToast('กรุณากรอกข้อมูลให้ครบถ้วน', 'error');
+                    return;
+                }
+                
+                showToast('กำลังส่งข้อมูล... (จำลอง)', 'info');
+                setTimeout(() => {
+                    showToast('ส่งข้อมูลสำเร็จ! ทนายจะติดต่อกลับเร็วๆ นี้', 'success');
+                    console.log("Biz Reg Form Submitted:", { regType, companyName, contactName, contactEmail, contactPhone });
+                    loadView('marketplace'); // Go back to homepage
+                }, 1500);
+            });
+        }
+        
+        // --- NEW SEARCH RESULT RENDERING LOGIC ---
+        
+        /**
+         * Filters the mock lawyer data based on the criteria. (Mock implementation)
+         * @param {object} filters - The filter criteria ({ category, minRating, query }).
+         * @returns {Array} - Filtered lawyer list, sorted by rating.
+         */
+        function filterLawyers(filters) {
+            let results = MOCK_LAWYER_DATA;
+            
+            // 1. Category Filter
+            if (filters.category && filters.category !== 'all') {
+                results = results.filter(lawyer => lawyer.category === filters.category);
+            }
+            
+            // 2. Rating Filter (Minimum rating)
+            if (filters.minRating && parseInt(filters.minRating) > 0) {
+                results = results.filter(lawyer => lawyer.rating >= parseInt(filters.minRating));
+            }
+            
+            // 3. Search Term (Simple mock search on name/title/description)
+            if (filters.query) {
+                 const queryLower = filters.query.toLowerCase();
+                 results = results.filter(lawyer => 
+                    lawyer.name.toLowerCase().includes(queryLower) || 
+                    lawyer.title.toLowerCase().includes(queryLower) ||
+                    lawyer.description.toLowerCase().includes(queryLower)
+                 );
+            }
+            
+            // Sort by rating (descending)
+            results.sort((a, b) => b.rating - a.rating);
+            
+            return results;
+        }
+
+        /**
+         * Renders the HTML structure for a single lawyer card (enhanced design).
+         * @param {object} lawyer - Lawyer data.
+         * @returns {string} - HTML string.
+         */
+        function renderLawyerCard(lawyer) {
+            const starRating = '★'.repeat(lawyer.rating) + '☆'.repeat(5 - lawyer.rating);
+            
+            // Enhanced Card Design
+            return `
+                <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100 flex flex-col md:flex-row items-start space-y-4 md:space-y-0 md:space-x-6 hover:shadow-2xl transition duration-300 transform hover:scale-[1.01]">
+                    <!-- Image/Rating -->
+                    <div class="flex-shrink-0 text-center w-full md:w-auto">
+                        <!-- Replaced img with SVG icon -->
+                        <div class="w-20 h-20 mx-auto md:mx-0 rounded-full border-4 border-${lawyer.theme}-500 shadow-md bg-white flex items-center justify-center">
+                            <svg class="w-12 h-12 text-${lawyer.theme}-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0 0l-6 2m6-2v7m0 0v5.5A2.5 2.5 0 009.5 22h5a2.5 2.5 0 002.5-2.5V14m-5-7z"></path></svg>
+                        </div>
+                        <div class="text-sm mt-2 text-yellow-500 font-bold">${starRating}</div>
+                        <span class="text-xs text-gray-500">(${lawyer.reviews} รีวิว)</span>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="flex-grow">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-1">${lawyer.name}</h3>
+                        <p class="text-${lawyer.theme}-700 font-semibold mb-3">${lawyer.title}</p>
+                        <p class="text-gray-600 text-sm italic line-clamp-2">${lawyer.description}</p>
+                        <div class="mt-4 flex items-center space-x-4">
+                             <span class="bg-${lawyer.theme}-100 text-${lawyer.theme}-800 text-xs font-medium px-3 py-1 rounded-full">${lawyer.category}</span>
+                             <button onclick="simulateAction('ดูรายละเอียดความเชี่ยวชาญ')" class="text-sm text-lawlane-600 hover:text-lawlane-800 transition">ความเชี่ยวชาญเพิ่มเติม</button>
+                        </div>
+                    </div>
+
+                    <!-- CTA -->
+                    <div class="flex flex-col space-y-2 w-full md:w-auto flex-shrink-0">
+                        <button onclick="return loadView('lawyer-profile', ${lawyer.id})" class="w-full px-5 py-2.5 bg-lawlane-600 text-white font-bold rounded-full hover:bg-lawlane-700 transition duration-300">
+                            ดูโปรไฟล์
+                        </button>
+                        <button onclick="return loadView('consult', ${lawyer.id})" class="w-full px-5 py-2.5 bg-green-500 text-white font-bold rounded-full hover:bg-green-600 transition duration-300">
+                            นัดปรึกษา
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        /**
+         * Renders the filter sidebar HTML.
+         * @param {string} currentCategory - The currently selected category.
+         * @param {number} currentRating - The currently selected min rating.
+         * @returns {string} - HTML string for the sidebar.
+         */
+        function renderFilterSidebar(currentCategory, currentRating) {
+            const categories = [...new Set(MOCK_LAWYER_DATA.map(l => l.category))];
+            
+            let categoryOptions = '<option value="all">ทั้งหมด</option>';
+            categories.forEach(cat => {
+                const selected = cat === currentCategory ? 'selected' : '';
+                categoryOptions += `<option value="${cat}" ${selected}>${cat}</option>`;
+            });
+
+            const ratingOptions = [5, 4, 3].map(r => {
+                const checked = r === currentRating ? 'checked' : '';
+                return `
+                    <label class="flex items-center space-x-2 text-gray-700 cursor-pointer">
+                        <input type="radio" name="minRating" value="${r}" ${checked} class="form-radio text-lawlane-600 h-4 w-4 transition duration-150 ease-in-out">
+                        <span>${'★'.repeat(r)} ขึ้นไป</span>
+                    </label>
+                `;
+            }).join('');
+            
+            return `
+                <div class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100 sticky lg:top-24">
+                    <h3 class="text-xl font-bold text-gray-900 mb-4 border-b pb-2">ตัวกรองการค้นหา</h3>
+
+                    <form id="lawyer-filter-form" class="space-y-6">
+                        <!-- Filter 1: Category -->
+                        <div>
+                            <label for="filter-category" class="block text-sm font-medium text-gray-700 mb-2">ความเชี่ยวชาญ</label>
+                            <select id="filter-category" name="category" class="w-full p-3 rounded-lg border-2 border-gray-200 focus:border-lawlane-500 focus:ring-1 focus:ring-lawlane-200 transition">
+                                ${categoryOptions}
+                            </select>
+                        </div>
+                        
+                        <!-- Filter 2: Minimum Rating -->
+                        <div>
+                            <h4 class="block text-sm font-medium text-gray-700 mb-3">คะแนนรีวิวขั้นต่ำ</h4>
+                            <div class="space-y-2">
+                                ${ratingOptions}
+                                <label class="flex items-center space-x-2 text-gray-700 cursor-pointer">
+                                    <input type="radio" name="minRating" value="0" ${currentRating === 0 ? 'checked' : ''} class="form-radio text-lawlane-600 h-4 w-4">
+                                    <span>ทั้งหมด</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Filter 3: Location (Mock) -->
+                        <div>
+                            <label for="filter-location" class="block text-sm font-medium text-gray-700 mb-2">จังหวัด/พื้นที่ (จำลอง)</label>
+                            <select id="filter-location" name="location" class="w-full p-3 rounded-lg border-2 border-gray-200 focus:border-lawlane-500 focus:ring-1 focus:ring-lawlane-200 transition">
+                                <option value="all">ทุกจังหวัด</option>
+                                <option value="bkk">กรุงเทพมหานคร</option>
+                                <option value="chonburi">ชลบุรี</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="w-full px-4 py-3 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition transform hover:scale-[1.01]">
+                            ค้นหาด้วยตัวกรอง
+                        </button>
+                    </form>
+                </div>
+            `;
+        }
+
+        /**
+         * Renders the search results page (Updated for two-column layout and filters).
+         * @param {object} initialFilters - Optional initial filters to apply ({ category, minRating, query, aiQuery }).
+         */
+        function renderSearchResultsPage(initialFilters = {}) {
+            let filters = {
+                category: initialFilters.category || 'all',
+                minRating: parseInt(initialFilters.minRating) || 0,
+                query: initialFilters.query || '',
+                aiQuery: initialFilters.aiQuery || null, // The original AI prompt
+            };
+            
+            // If there's a text query, use it. Otherwise, filter by AI category.
+            // Note: filterLawyers applies category *and* query if both exist.
+            const filteredResults = filterLawyers(filters);
+            
+            // Build the main HTML structure
+            const resultsHtml = `
+                <section class="max-w-7xl mx-auto">
+                    <h2 class="text-4xl font-extrabold text-lawlane-800 mb-6">
+                        ผลการค้นหาทนายความ
+                    </h2>
+                    
+                    <!-- NEW: CTA for Lawyers (Moved and Restyled) -->
+                    <div class="mb-8 bg-lawlane-50 p-6 rounded-2xl shadow-lg border-2 border-lawlane-200">
+                        <div class="flex flex-col md:flex-row justify-between items-center text-center md:text-left">
+                             <div class="flex-grow">
+                                <h4 class="text-xl font-bold text-lawlane-800 mb-2">คุณเป็นทนายความหรือไม่?</h4>
+                                <p class="text-gray-700 text-sm">เข้าร่วม Lawlane เพื่อเข้าถึงลูกความใหม่ๆ และจัดการงานของคุณได้ง่ายขึ้น</p>
+                             </div>
+                             <div class="mt-4 md:mt-0 md:ml-6 flex-shrink-0">
+                                <button onclick="return loadView('lawyer-register')" class="w-full px-6 py-3 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition">
+                                    ลงทะเบียนทนายความ
+                                </button>
+                             </div>
+                        </div>
+                    </div>
+                    <!-- END NEW CTA -->
+                    
+                    <!-- Main Content Grid -->
+                    <div class="lg:grid lg:grid-cols-4 gap-8">
+                        
+                        <!-- Column 1: Filters (Sidebar) -->
+                        <aside id="filter-sidebar" class="lg:col-span-1 mb-8 lg:mb-0">
+                            ${renderFilterSidebar(filters.category, filters.minRating)}
+
+                            <!-- CTA was here, now moved to top -->
+
+                        </aside>
+                        
+                        <!-- Column 2: Results -->
+                        <div class="lg:col-span-3">
+                            <p id="result-count" class="text-lg text-gray-600 mb-6 font-semibold">
+                                พบทนายความ ${filteredResults.length} ท่าน ที่ตรงกับเงื่อนไข
+                            </p>
+                            
+                            <!-- AI Query Display Banner -->
+                            ${filters.aiQuery ? `
+                            <div class="mb-6 p-4 bg-lawlane-50 border-l-4 border-lawlane-500 rounded-r-lg">
+                                <p class="font-semibold text-lawlane-800">AI แนะนำหมวดหมู่: "${filters.category}"</p>
+                                <p class="text-gray-700 text-sm mt-1">จากปัญหาของคุณ: <em>"${filters.aiQuery.substring(0, 100)}${filters.aiQuery.length > 100 ? '...' : ''}"</em></p>
+                            </div>` : ''}
+
+                            <!-- Search Query Display -->
+                            ${filters.query ? `
+                            <div class="mb-6 p-4 bg-yellow-50 border-l-4 border-yellow-500 text-gray-700 rounded-r-lg">
+                                <p class="font-semibold">กำลังแสดงผลลัพธ์สำหรับคำค้นหา: <strong>"${filters.query}"</strong></p>
+                            </div>` : ''}
+
+
+                            <div id="lawyer-results-grid" class="grid grid-cols-1 gap-6">
+                                ${filteredResults.length > 0 ? filteredResults.map(renderLawyerCard).join('') : `
+                                    <div class="bg-yellow-50 p-6 rounded-2xl shadow-lg border-2 border-yellow-300 text-center">
+                                        <p class="text-xl font-bold text-yellow-800">ไม่พบทนายความที่ตรงกับเงื่อนไข</p>
+                                        <p class="text-gray-600 mt-2">โปรดลองปรับเปลี่ยนตัวกรองหรือคำค้นหา</p>
+                                    </div>
+                                `}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-10 pt-6 border-t border-gray-200 text-center">
+                        <button onclick="return loadView('marketplace')" class="text-gray-600 font-medium hover:text-lawlane-600 transition">
+                            &larr; กลับหน้าแรก
+                        </button>
+                    </div>
+                </section>
+            `;
+            
+            SEARCH_RESULTS_VIEW.innerHTML = resultsHtml;
+            
+            // Re-attach filter listeners
+            const filterForm = document.getElementById('lawyer-filter-form');
+            filterForm?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                // Extract filter values
+                const formElements = e.target.elements;
+                const newFilters = {
+                    category: formElements.category.value,
+                    minRating: formElements.minRating.value,
+                    query: filters.query, // Preserve text query
+                    aiQuery: filters.aiQuery, // Preserve AI prompt
+                };
+                
+                // Clear aiQuery if user manually changes category, so banner doesn't mislead
+                if (newFilters.category !== filters.category) {
+                    newFilters.aiQuery = null; 
+                }
+
+                // Re-render the page with new filters
+                renderSearchResultsPage(newFilters);
+            });
+            
+            // We don't need to re-attach keypress listeners here, as they are on the nav search input
+        }
+
+        /**
+         * Renders the consultation booking page (mock data).
+         * @param {number} [lawyerId] - Optional lawyer ID to pre-select a lawyer.
+         */
+        function renderConsultPage(lawyerId) {
+            const lawyer = lawyerId ? MOCK_LAWYER_DATA.find(l => l.id === lawyerId) : null;
+            const lawyerName = lawyer ? `กับทนาย ${lawyer.name}` : '';
+            const themeColor = lawyer ? lawyer.theme : 'green';
+            
+            const consultHtml = `
+                <section class="max-w-3xl mx-auto bg-white p-8 md:p-12 rounded-3xl shadow-2xl border border-${themeColor}-100 text-center">
+                    <h2 class="text-4xl font-extrabold text-${themeColor}-700 mb-4">
+                        จองคิวปรึกษา ${lawyerName}
+                    </h2>
+                    <p class="text-xl text-gray-600 mb-8">
+                        กรุณาเลือกรูปแบบและเวลาที่คุณสะดวกสำหรับการปรึกษา (ระบบจำลอง)
+                    </p>
+
+                    <div class="space-y-6">
+                        <div class="p-6 bg-${themeColor}-50 rounded-xl border border-${themeColor}-200">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-3">รูปแบบการปรึกษา</h3>
+                            <p class="text-gray-700">
+                                เลือก: VDO Call (1,500 บาท/30 นาที) หรือ Voice Call (1,000 บาท/30 นาที)
+                            </p>
+                        </div>
+                        
+                        <div class="p-6 bg-gray-50 rounded-xl border border-gray-200">
+                            <h3 class="text-2xl font-bold text-gray-900 mb-3">เลือกวันและเวลา</h3>
+                            <p class="text-gray-700">
+                                [ส่วนนี้จะเป็นปฏิทินแบบ Interactive]
+                            </p>
+                            <input type="date" class="mt-4 p-3 rounded-lg border-2 border-gray-300">
+                            <input type="time" class="mt-4 p-3 rounded-lg border-2 border-gray-300">
+                        </div>
+                    </div>
+                    
+                    <button onclick="simulateAction('ยืนยันการจองคิว')" class="w-full mt-8 px-8 py-4 bg-${themeColor}-600 text-white font-bold rounded-full shadow-lg hover:bg-${themeColor}-700 transition duration-300 transform hover:scale-[1.02]">
+                        ยืนยันการจองคิว (และชำระเงิน)
+                    </button>
+                    
+                    <button onclick="return loadView('marketplace')" class="mt-4 text-gray-600 font-medium hover:text-lawlane-600 transition">
+                        &larr; กลับหน้าแรก
+                    </button>
+                </section>
+            `;
+            CONSULT_VIEW.innerHTML = consultHtml;
+        }
+
+        // ... (rest of the rendering functions remain the same) ...
+
+        /**
+         * Renders the search results page (mock data).
+         */
+        // REPLACED by the new one above
+        // function renderSearchResultsPage() { ... } 
+
+
+        /**
+         * Renders a detailed lawyer profile page.
+         * @param {number} lawyerId - The ID of the lawyer to render.
+         */
+        function renderLawyerProfilePage(lawyerId) {
+            // ... existing function code ...
+        }
+
+        // --- NEW LAWYER PORTAL RENDERING FUNCTIONS ---
+        // Removed renderLawyerLoginPage function
+        // Removed renderLawyerRegisterPage function
+        // Removed renderLawyerPortalPage function
+        // Removed attachTaskActionListeners function (it was only called by renderLawyerPortalPage)
+        // Removed renderTaskDetailPage function (it was only called by attachTaskActionListeners)
+
+
+        /**
+         * Handles logout action.
+         */
+        window.handleLogout = async function() {
+            // ... existing function code ...
+        }
+
+        // --- SPA ROUTING FUNCTION ---
+
+        /**
+         * Toggles visibility between different main views (SPA style).
+         * @param {string} viewId - The ID of the view to load.
+         * @param {any} param - An optional parameter (e.g., article ID or lawyer ID).
+         */
+        window.loadView = function(viewId, param = null) {
+            console.log(`Loading view: ${viewId}` + (param ? ` with param: ${param}` : ''));
+            
+            // Hide all views first
+            MARKETPLACE_VIEW.classList.add('hidden');
+            ARTICLE_DETAIL_VIEW.classList.add('hidden');
+            ARTICLE_LIST_VIEW.classList.add('hidden');
+            SERVICES_VIEW.classList.add('hidden');
+            DOCUMENT_REVIEW_VIEW.classList.add('hidden');
+            DOC_UPLOAD_VIEW.classList.add('hidden');
+            BIZ_REG_VIEW.classList.add('hidden');
+            BIZ_REG_FORM_VIEW.classList.add('hidden');
+            SEARCH_RESULTS_VIEW.classList.add('hidden');
+            CONSULT_VIEW.classList.add('hidden');
+            LAWYER_PROFILE_VIEW.classList.add('hidden');
+            // LOGIN_VIEW no longer exists
+            // REGISTER_VIEW no longer exists
+            // LAWYER_PORTAL_VIEW no longer exists
+            // LAWYER_LOGIN_VIEW no longer exists
+            // LAWYER_REGISTER_VIEW no longer exists
+            TASK_DETAIL_VIEW.classList.add('hidden'); // Hide new view
+
+            // Close mobile menu on navigation
+            document.getElementById('mobile-menu').classList.toggle('hidden', true); // Use true to force hide
+            // Scroll to top on view change
+            window.scrollTo(0, 0);
+
+            if (viewId === 'article-list') { 
+                ARTICLE_LIST_VIEW.classList.remove('hidden');
+                renderArticleListPage();
+                document.title = 'บทความกฎหมาย - Lawlane';
+
+            } else if (viewId === 'article-detail' && param) { 
+                ARTICLE_DETAIL_VIEW.classList.remove('hidden');
+                renderArticleDetailPage(param);
+                document.title = 'กำลังอ่านบทความ - Lawlane';
+
+            } else if (viewId === 'services') {
+                SERVICES_VIEW.classList.remove('hidden');
+                renderServicesPage();
+                document.title = 'บริการของเรา - Lawlane';
+                
+            } else if (viewId === 'document-review') {
+                DOCUMENT_REVIEW_VIEW.classList.remove('hidden');
+                renderDocumentReviewPage();
+                document.title = 'บริการร่างและตรวจสอบเอกสาร - Lawlane';
+                
+            } else if (viewId === 'doc-upload') {
+                DOC_UPLOAD_VIEW.classList.remove('hidden');
+                renderDocumentUploadPage();
+                document.title = 'ประเมินราคาเอกสาร - Lawlane';
+                
+            } else if (viewId === 'biz-reg') {
+                BIZ_REG_VIEW.classList.remove('hidden');
+                renderBizRegPage();
+                document.title = 'บริการจดทะเบียนธุรกิจ - Lawlane';
+                
+            } else if (viewId === 'biz-reg-form') {
+                BIZ_REG_FORM_VIEW.classList.remove('hidden');
+                renderBizRegFormPage();
+                document.title = 'แบบฟอร์มจดทะเบียน - Lawlane';
+                
+            } else if (viewId === 'search-results') {
+                SEARCH_RESULTS_VIEW.classList.remove('hidden');
+                
+                let initialFilters = {};
+
+                if (param && typeof param === 'object') {
+                    // Came from AI Finder, param is { category, aiQuery }
+                    initialFilters = param;
+                } else {
+                    // Came from top search bar or "View All"
+                    
+                    // --- START FIX ---
+                    // Check both desktop and mobile inputs safely
+                    const mainQuery = document.getElementById('main-search-input')?.value || '';
+                    const mobileQuery = document.getElementById('mobile-search-input')?.value || '';
+                    
+                    // Prioritize the visible one, or whichever has text
+                    let rawQuery = (mainQuery.length > 0 ? mainQuery : mobileQuery).trim();
+                    // --- END FIX ---
+
+                    let initialQuery = rawQuery.replace(/\"/g, ''); // Remove quotes
+                    
+                    if (initialQuery.startsWith('ผลลัพธ์ AI สำหรับ:')) {
+                        initialQuery = initialQuery.replace('ผลลัพธ์ AI สำหรับ: ', '').trim();
+                    } else if (initialQuery.startsWith('ค้นหาทนาย')) {
+                        initialQuery = ''; // Clear default placeholder
+                    }
+                    initialFilters = { query: initialQuery, category: 'all', aiQuery: null };
+                }
+                
+                renderSearchResultsPage(initialFilters);
+                document.title = 'ผลการค้นหาทนายความ - Lawlane';
+                
+            } else if (viewId === 'consult') {
+                CONSULT_VIEW.classList.remove('hidden');
+                // Pass the optional parameter (lawyer ID) to renderConsultPage
+                renderConsultPage(param); 
+                document.title = 'ปรึกษาทนายความ - Lawlane';
+                
+            } else if (viewId === 'lawyer-profile' && param) {
+                LAWYER_PROFILE_VIEW.classList.remove('hidden');
+                renderLawyerProfilePage(param);
+                document.title = 'โปรไฟล์ทนายความ - Lawlane';
+
+            // Removed conditions for login, register, lawyer-portal, lawyer-login, lawyer-register, task-detail (as it's now unreachable)
+
+            } else {
+                // Default to marketplace
+                MARKETPLACE_VIEW.classList.remove('hidden');
+                document.title = 'Lawlane - ตลาดทนายความออนไลน์';
+            }
+            return false; // Prevent default link behavior
+        }
+
+
+        // --- AUTHENTICATION FUNCTIONS ---
+
+        /**
+         * Initializes Firebase Auth and sets up the state listener.
+         */
+        async function initializeAuth() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                    console.log("Signed in with custom token.");
+                } else {
+                    await signInAnonymously(auth);
+                    console.log("Signed in anonymously.");
+                }
+            } catch (e) {
+                console.error("Auth initialization error:", e);
+                // Fallback to anonymous sign-in if custom token fails
+                if (e.code === 'auth/invalid-custom-token' || e.code === 'auth/invalid-argument') {
+                     console.warn("Invalid token, signing in anonymously.");
+                     await signInAnonymously(auth);
+                }
+            }
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    // User is signed in
+                    currentUserId = user.uid;
+                    
+                    // Check if user is anonymous or has an email
+                    if (user.isAnonymous) {
+                        console.log("User state changed: ANONYMOUS", currentUserId);
+                        updateNavUI(false); // Show Login/Register
+                    } else {
+                        console.log("User state changed: SIGNED IN", user.email);
+                        updateNavUI(true, user.email); // Show Logout
+                        
+                        // If they are on client login/register page, move them to home
+                        // Removed check for LOGIN_VIEW and REGISTER_VIEW as they no longer exist
+                        // if (!LOGIN_VIEW.classList.contains('hidden') || !REGISTER_VIEW.classList.contains('hidden')) {
+                        //     loadView('marketplace');
+                        //     showToast(`ยินดีต้อนรับ, ${user.email.split('@')[0]}`, 'success');
+                        // }
+                    }
+                } else {
+                    // User is signed out
+                    currentUserId = null;
+                    console.log("User state changed: SIGNED OUT");
+                    updateNavUI(false); // Show Login/Register
+                }
+            });
+        }
+
+        /**
+         * Updates the Navbar UI based on login state.
+         * @param {boolean} isLoggedIn - Whether the user is logged in.
+         * @param {string} [email] - The user's email (optional).
+         */
+        function updateNavUI(isLoggedIn, email = null) {
+            // ... existing function code ...
+            // (No changes needed here as it only handles client auth buttons)
+        }
+
+        /**
+         * Translates Firebase auth error codes to Thai.
+         * @param {Error} error - The Firebase Auth error object.
+         * @returns {string} - A user-friendly error message.
+         */
+        function getAuthErrorMessage(error) {
+            // ... existing function code ...
+        }
+
+
+        // --- CHAT MODAL LOGIC ---
+
+        // Store chat history for context
+        let chatHistoryMessages = [
+            {
+                role: 'model',
+                parts: [{ text: "สวัสดีครับ! ผมคือผู้ช่วย AI ด้านกฎหมายจาก Lawlane มีอะไรให้ผมช่วยวิเคราะห์เบื้องต้นไหมครับ? (นี่คือเวอร์ชันสาธิต)" }]
+            }
+        ];
+        // The system prompt for the chat bot
+        const CHAT_SYSTEM_PROMPT = `You are Lawlane AI Assistant, a helpful and friendly AI specializing in preliminary legal analysis in Thai. 
+Be empathetic and professional. 
+Your goal is to understand the user's problem and guide them to the right service on the Lawlane platform.
+DO NOT give definitive legal advice (e.g., 'you should sue'). Instead, explain legal concepts and suggest next steps.
+Available services to guide users to:
+1.  'Document Review': For users asking about contracts, agreements, or any legal document. (Suggest with \`loadView('document-review')\`)
+2.  'Business Registration': For users wanting to start a company. (Suggest with \`loadView('biz-reg')\`)
+3.  'Find a Lawyer': For specific case problems (divorce, land, criminal, etc.). (Suggest with \`loadView('search-results')\`)
+When suggesting a service, you can include the function call in your text, and the frontend will try to make it a link. For example: 'For that, I recommend our [บริการตรวจสอบเอกสาร](loadView(\'document-review\')) service.'
+Always respond in Thai.`;
+
+        function initChatModal() {
+            const chatBubbleButton = document.getElementById('chat-bubble-button');
+            const chatModal = document.getElementById('chat-modal');
+            const closeChatButton = document.getElementById('close-chat-button');
+            const chatSendButton = document.getElementById('chat-send-button');
+            const chatInput = document.getElementById('chat-input');
+            const chatHistory = document.getElementById('chat-history');
+            const chatOverlay = document.getElementById('chat-overlay'); // New overlay ref
+
+            // Toggle chat modal
+            chatBubbleButton.addEventListener('click', () => {
+                // This listener ONLY opens the chat
+                if (chatModal.classList.contains('hidden')) {
+                    chatModal.classList.remove('hidden');
+                    chatOverlay.classList.remove('hidden'); // Show overlay
+                    setTimeout(() => {
+                        chatModal.classList.remove('translate-y-0', 'sm:translate-y-10', 'opacity-0'); // UPDATED
+                        chatOverlay.classList.remove('opacity-0'); // Fade in overlay
+                    }, 10);
+                    
+                    // --- START FIX ---
+                    // Hide the bubble button
+                    chatBubbleButton.classList.add('opacity-0', 'scale-75');
+                    setTimeout(() => {
+                        chatBubbleButton.classList.add('hidden');
+                    }, 300); // Hide after transition
+                    // --- END FIX ---
+                } 
+                // We remove the 'else' block because the button won't be clickable to close the modal
+            });
+
+            // Close chat modal
+            closeChatButton.addEventListener('click', () => {
+                chatModal.classList.add('translate-y-0', 'sm:translate-y-10', 'opacity-0'); // UPDATED
+                chatOverlay.classList.add('opacity-0'); // Fade out overlay
+                setTimeout(() => {
+                    chatModal.classList.add('hidden');
+                    chatOverlay.classList.add('hidden'); // Hide both after transition
+                }, 300);
+                
+                // --- START FIX ---
+                // Show the bubble button
+                chatBubbleButton.classList.remove('hidden');
+                setTimeout(() => {
+                    chatBubbleButton.classList.remove('opacity-0', 'scale-75');
+                }, 10); // Show after a tiny delay
+                // --- END FIX ---
+            });
+            
+            // NEW: Close on overlay click (Desktop only)
+            chatOverlay.addEventListener('click', () => {
+                chatModal.classList.add('translate-y-0', 'sm:translate-y-10', 'opacity-0'); // UPDATED
+                chatOverlay.classList.add('opacity-0'); // Fade out overlay
+                setTimeout(() => {
+                    chatModal.classList.add('hidden');
+                    chatOverlay.classList.add('hidden'); // Hide both after transition
+                }, 300);
+                
+                // --- START FIX ---
+                // Show the bubble button
+                chatBubbleButton.classList.remove('hidden');
+                setTimeout(() => {
+                    chatBubbleButton.classList.remove('opacity-0', 'scale-75');
+                }, 10); // Show after a tiny delay
+                // --- END FIX ---
+            });
+
+
+            // Send message
+            const sendMessage = async () => {
+                const message = chatInput.value.trim();
+                if (message === '') return;
+
+                // 1. Add User's message to UI
+                const userMessageHtml = `
+                    <div class="flex justify-end">
+                        <div class="mr-3">
+                            <div class="bg-lawlane-600 text-white p-3 rounded-lg shadow-sm" style="border-top-right-radius: 0;">
+                                <p class="text-sm">${message}</p>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0">
+                            <div class="w-8 h-8 rounded-full bg-gray-300 text-gray-700 flex items-center justify-center font-bold text-sm shadow-md">You</div>
+                        </div>
+                    </div>
+                `;
+                chatHistory.innerHTML += userMessageHtml;
+                chatInput.value = '';
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+
+                // 2. Add user message to history
+                chatHistoryMessages.push({ role: 'user', parts: [{ text: message }] });
+
+                // 3. Show typing indicator
+                const typingIndicatorHtml = `
+                    <div class="flex" id="typing-indicator">
+                        <div class="flex-shrink-0">
+                            <!-- Replaced text AI with SVG icon -->
+                            <div class="w-8 h-8 rounded-full bg-lawlane-600 text-white flex items-center justify-center shadow-md">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zM9 9a3 3 0 013-3v0a3 3 0 013 3v0a3 3 0 01-3 3v0a3 3 0 01-3-3v0z"></path></svg>
+                            </div>
+                        </div>
+                        <div class="ml-3">
+                            <div class="bg-gray-100 p-3 rounded-lg shadow-sm" style="border-top-left-radius: 0;">
+                                <p class="text-sm text-gray-500 italic">กำลังพิมพ์...</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                chatHistory.innerHTML += typingIndicatorHtml;
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+                
+                // 4. Call Gemini API
+                try {
+                    const botResponseText = await callGeminiApi(chatHistoryMessages, CHAT_SYSTEM_PROMPT);
+                    
+                    // 5. Add bot response to history
+                    chatHistoryMessages.push({ role: 'model', parts: [{ text: botResponseText }] });
+                    
+                    // 6. Render bot response
+                    // Helper to convert markdown links [text](loadView('...')) to HTML
+                    const formattedResponse = botResponseText.replace(
+                        /\[([^\]]+)\]\((loadView\([^)]+\))\)/g,
+                        (match, text, funcCall) => {
+                            return `<a href="#" onclick="return ${funcCall}" class="text-lawlane-600 font-bold hover:underline">${text}</a>`;
+                        }
+                    );
+
+                    const botMessageHtml = `
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <!-- Replaced text AI with SVG icon -->
+                                <div class="w-8 h-8 rounded-full bg-lawlane-600 text-white flex items-center justify-center shadow-md">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zM9 9a3 3 0 013-3v0a3 3 0 013 3v0a3 3 0 01-3 3v0a3 3 0 01-3-3v0z"></path></svg>
+                                </div>
+                            </div>
+                            <div class="ml-3">
+                                <div class="bg-gray-100 p-3 rounded-lg shadow-sm" style="border-top-left-radius: 0;">
+                                    <p class="text-sm text-gray-800">${formattedResponse}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    // Remove typing indicator and add bot message
+                    document.getElementById('typing-indicator').remove();
+                    chatHistory.innerHTML += botMessageHtml;
+                    chatHistory.scrollTop = chatHistory.scrollHeight;
+                    
+                } catch (error) {
+                    console.error("Chatbot API Error:", error);
+                    const errorHtml = `
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <!-- Replaced text AI with SVG icon (error state) -->
+                                <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shadow-md">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zM9 9a3 3 0 013-3v0a3 3 0 013 3v0a3 3 0 01-3 3v0a3 3 0 01-3-3v0z"></path></svg>
+                                </div>
+                            </div>
+                            <div class="ml-3">
+                                <div class="bg-red-50 p-3 rounded-lg shadow-sm" style="border-top-left-radius: 0;">
+                                    <p class="text-sm text-red-700">ขออภัยค่ะ เกิดข้อผิดพลาดในการเชื่อมต่อกับ AI (นี่คือข้อความจำลองข้อผิดพลาด)</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('typing-indicator').remove();
+                    chatHistory.innerHTML += errorHtml;
+                    chatHistory.scrollTop = chatHistory.scrollHeight;
+                    
+                    // Remove the last user message from history so they can retry
+                    chatHistoryMessages.pop();
+                }
+            };
+
+            // Send button click
+            chatSendButton.addEventListener('click', sendMessage);
+            // Enter key press
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault(); // Prevent new line
+                    sendMessage();
+                }
+            });
+
+            // --- NEW: Quick Reply Listeners ---
+            const quickReplyContainer = document.getElementById('chat-quick-replies');
+            quickReplyContainer.addEventListener('click', (e) => {
+                const button = e.target.closest('.quick-reply-btn');
+                if (button) {
+                    const message = button.textContent;
+                    chatInput.value = message; // Set text
+                    sendMessage(); // Send it
+                }
+            });
+
+            // Bot response logic (REMOVED, now handled by sendMessage)
+        }
+
+
+        /**
+         * Attaches listeners to the regular client login and register forms.
+         */
+        function attachAuthFormListeners() {
+            // Removed event listeners for loginForm and registerForm as they no longer exist
+        }
+        
+        // Removed attachLawyerAuthFormListeners function
+
+        // --- APP INITIALIZATION ---
+
+        function initApp() {
+            // --- Initialize Firebase ---
+            try {
+                // Only initialize if config is valid
+                if (firebaseConfig && Object.keys(firebaseConfig).length > 0) {
+                    app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+                    // setLogLevel('debug'); // Removed: This was causing the import error.
+                    
+                    // Start Auth flow
+                    initializeAuth();
+                } else {
+                    console.error("Firebase Config is missing or empty. Auth will not function.");
+                    showToast("ไม่สามารถเริ่มระบบสมาชิกได้", "error");
+                }
+            } catch (e) {
+                console.error("Firebase Initialization Error:", e);
+                showToast("ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้", "error");
+            }
+            // --- End Firebase Init ---
+
+            // Mobile Menu Toggle
+            document.getElementById('mobile-menu-toggle').addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.toggle('hidden');
+            });
+
+            // Init Chat
+            initChatModal();
+            
+            // --- Attach Auth Form Listeners (Client & Lawyer) ---
+            // Removed calls to attachAuthFormListeners and attachLawyerAuthFormListeners
+            
+            // Initial Page Load
+            // (Handled by default, marketplace-view is visible)
+            console.log("Lawlane App Initialized.");
+        }
+
+        // Run the app
+        initApp();
+        
+    </script>
+
+</body>
+
+</html>
+
+

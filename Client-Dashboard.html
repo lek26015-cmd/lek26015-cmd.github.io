@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Dashboard- Lawlane</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Tailwind Configuration (Copied from main file) -->
+    <script>
+        tailwind.config = {
+          theme: {
+            extend: {
+              colors: {
+                lawlane: {
+                  50: '#e6eff4',
+                  100: '#cce3ed',
+                  200: '#99c5d7',
+                  300: '#66a8c2',
+                  500: '#003e61',
+                  600: '#003655',
+                  700: '#002a42',
+                  800: '#001f30',
+                },
+              },
+            },
+          },
+        };
+    </script>
+
+    <!-- Inter & Noto Sans Thai Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=inter:wght@400;500;600;700;800&family=noto+sans+thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        h1, h2, h3, h4, h5, h6, p, a, span, div, button, label, input, textarea, select {
+            font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        /* Loading Spinner */
+        .loader {
+            border: 4px solid #f3f3f3; border-top: 4px solid #003655; border-radius: 50%;
+            width: 30px; height: 30px; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Header (Simplified for Dashboard) -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex justify-between items-center">
+                <!-- Logo -->
+                   <a href="index.html"  class="flex items-center text-3xl font-extrabold text-lawlane-600">
+    <img src="pic/lawlane.png" alt="Lawlane Logo" class="h-16 mr-0">
+    Lawlane
+</a>
+                <!-- Navigation Links -->
+                <div class="flex items-center space-x-6">
+                    <span id="client-greeting" class="text-gray-700 font-medium">สวัสดี, (ชื่อลูกค้า)</span>
+                    <button id="logout-button" onclick="handleLogout()" class="text-red-600 hover:text-red-800 font-medium transition">ออกจากระบบ</button>
+                    <!-- Mobile Menu Button (Optional, can add later if needed) -->
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        <!-- View 1: Main Dashboard (Visible by default) -->
+        <div id="dashboard-main-view">
+            <h1 class="text-4xl font-extrabold text-gray-900 mb-8">แดชบอร์ด</h1>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                <!-- Left Column: Main Info -->
+                <div class="lg:col-span-2 space-y-8">
+
+                    <!-- 1. Upcoming Appointments/Consultations -->
+                    <section class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4 border-b pb-3">
+                            <svg class="w-6 h-6 inline-block mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            นัดหมายที่กำลังจะมาถึง
+                        </h2>
+                        <div id="upcoming-appointments" class="space-y-4">
+                            <!-- Mock Appointment 1 -->
+                            <!-- DATA MOVED TO JAVASCRIPT -->
+                            <!-- Mock Appointment 2 (Placeholder if none) -->
+                            <!-- <p class="text-gray-500 italic">ไม่มีนัดหมายที่กำลังจะมาถึง</p> -->
+                        </div>
+                    </section>
+
+                    <!-- 2. Ongoing Cases/Tasks -->
+                    <section class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4 border-b pb-3">
+                            <svg class="w-6 h-6 inline-block mr-2 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            งานที่กำลังดำเนินการ
+                        </h2>
+                        <div id="ongoing-tasks" class="space-y-4">
+                            <!-- Mock Task 1: Document Review -->
+                            <!-- DATA MOVED TO JAVASCRIPT -->
+                            <!-- Mock Task 2: Biz Reg -->
+                            <!-- DATA MOVED TO JAVASCRIPT -->
+                            <!-- <p class="text-gray-500 italic">ไม่มีงานที่กำลังดำเนินการ</p> -->
+                        </div>
+                    </section>
+
+                    <!-- 3. Document Management -->
+                    <section class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-4 border-b pb-3">
+                            <svg class="w-6 h-6 inline-block mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            เอกสารของฉัน
+                        </h2>
+                        <div class="flex justify-end mb-4">
+                            <button onclick="window.location.href='lawlane_ai_integrated.html#doc-upload';" class="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-full hover:bg-blue-700 transition">
+                                + อัปโหลดเอกสารใหม่
+                            </button>
+                        </div>
+                        <div id="client-documents" class="space-y-3">
+                            <!-- Mock Document 1 (Submitted) -->
+                            <div class="bg-gray-50 p-3 rounded-lg border flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium text-gray-800">สัญญาเช่าคอนโด_สมหญิง.pdf</p>
+                                    <p class="text-xs text-gray-500">อัปโหลดเมื่อ: 24 ต.ค. 2567 | สถานะ: รอดำเนินการ</p>
+                                </div>
+                                <button onclick="simulateAction('ดาวน์โหลดเอกสาร')" class="text-blue-600 hover:text-blue-800 text-xs font-semibold">ดาวน์โหลด</button>
+                            </div>
+                            <!-- Mock Document 2 (Reviewed) -->
+                            <div class="bg-gray-50 p-3 rounded-lg border flex justify-between items-center">
+                                <div>
+                                    <p class="font-medium text-gray-800">สัญญาจ้างงาน_ทนายตรวจสอบแล้ว.pdf</p>
+                                    <p class="text-xs text-gray-500">ตรวจสอบเสร็จเมื่อ: 22 ต.ค. 2567 | โดย: ทนายวิโรจน์ ส.</p>
+                                </div>
+                                <button onclick="simulateAction('ดาวน์โหลดเอกสาร')" class="text-blue-600 hover:text-blue-800 text-xs font-semibold">ดาวน์โหลด</button>
+                            </div>
+                            <!-- <p class="text-gray-500 italic text-center py-4">ยังไม่มีเอกสาร</p> -->
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Right Column: Quick Actions & Profile -->
+                <div class="lg:col-span-1 space-y-8 lg:sticky lg:top-24">
+                    <!-- Profile Summary -->
+                    <section class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100 text-center">
+                        <div class="w-24 h-24 mx-auto rounded-full bg-lawlane-100 text-lawlane-600 flex items-center justify-center text-4xl font-bold mb-4 border-4 border-white shadow-lg" id="profile-initials">
+                            SY <!-- Initials -->
+                        </div>
+                        <h3 id="profile-name" class="text-xl font-bold text-gray-900">(ชื่อลูกค้า)</h3>
+                        <p id="profile-email" class="text-gray-500 text-sm mb-4">(อีเมลลูกค้า)</p>
+                        <!-- MODIFIED: Changed onclick to loadDashboardView -->
+                        <button onclick="return loadDashboardView('profile')" class="w-full px-4 py-2 bg-gray-200 text-gray-800 font-semibold rounded-full hover:bg-gray-300 transition">
+                            จัดการบัญชี / แก้ไขโปรไฟล์
+                        </button>
+                    </section>
+
+                    <!-- Quick Actions -->
+                    <section class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                        <h2 class="text-xl font-bold text-gray-900 mb-4">บริการด่วน</h2>
+                        <div class="space-y-3">
+                            <button onclick="window.location.href='lawlane_ai_integrated.html#search-results';" class="w-full text-left px-4 py-3 bg-lawlane-50 text-lawlane-800 font-medium rounded-lg hover:bg-lawlane-100 transition flex items-center">
+                                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                ค้นหาทนายความ
+                            </button>
+                            <button onclick="window.location.href='lawlane_ai_integrated.html#consult';" class="w-full text-left px-4 py-3 bg-green-50 text-green-800 font-medium rounded-lg hover:bg-green-100 transition flex items-center">
+                                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"></path></svg>
+                                นัดหมายปรึกษาทนาย
+                            </button>
+                            <button onclick="window.location.href='lawlane_ai_integrated.html#document-review';" class="w-full text-left px-4 py-3 bg-blue-50 text-blue-800 font-medium rounded-lg hover:bg-blue-100 transition flex items-center">
+                                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                ส่งเอกสารให้ตรวจสอบ
+                            </button>
+                            <button onclick="window.location.href='lawlane_ai_integrated.html#biz-reg';" class="w-full text-left px-4 py-3 bg-yellow-50 text-yellow-800 font-medium rounded-lg hover:bg-yellow-100 transition flex items-center">
+                                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                จดทะเบียนธุรกิจ
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Help/Support -->
+                    <section class="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                        <h2 class="text-xl font-bold text-gray-900 mb-4">ช่วยเหลือ</h2>
+                        <ul class="space-y-2 text-sm">
+                            <li><a href="#" onclick="simulateAction('เปิดศูนย์ช่วยเหลือ')" class="text-lawlane-600 hover:underline">ศูนย์ช่วยเหลือ / FAQ</a></li>
+                            <li><a href="#" onclick="simulateAction('ติดต่อฝ่ายสนับสนุน')" class="text-lawlane-600 hover:underline">ติดต่อฝ่ายสนับสนุนลูกค้า</a></li>
+                        </ul>
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <!-- NEW: View 2: Profile Edit (Hidden by default) -->
+        <div id="profile-edit-view" class="hidden">
+            <div class="max-w-3xl mx-auto">
+                <!-- Back Button -->
+                <button onclick="return loadDashboardView('main')" class="text-lawlane-600 font-medium hover:underline mb-4">
+                    &larr; กลับไปแดชบอร์ด
+                </button>
+                
+                <section class="bg-white p-6 md:p-8 rounded-2xl shadow-xl border border-gray-100">
+                    <h1 class="text-3xl font-extrabold text-gray-900 mb-6 border-b pb-4">จัดการบัญชีและโปรไฟล์</h1>
+                    
+                    <form id="profile-edit-form" class="space-y-6">
+                        <!-- Profile Information -->
+                        <div>
+                            <h2 class="text-xl font-semibold text-gray-800 mb-3">ข้อมูลส่วนตัว</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="profile-edit-name" class="block text-sm font-medium text-gray-700 mb-1">ชื่อ-นามสกุล</label>
+                                    <input type="text" id="profile-edit-name" class="w-full p-3 rounded-lg border-2 border-gray-200 focus:border-lawlane-500 focus:ring-1 focus:ring-lawlane-200 transition" value="สมหญิง ใจดี">
+                                </div>
+                                <div>
+                                    <label for="profile-edit-email" class="block text-sm font-medium text-gray-700 mb-1">อีเมล (ไม่สามารถแก้ไขได้)</label>
+                                    <input type="email" id="profile-edit-email" class="w-full p-3 rounded-lg border-2 border-gray-200 bg-gray-100 cursor-not-allowed" value="somying@example.com" readonly>
+                                </div>
+                                <div>
+                                    <label for="profile-edit-phone" class="block text-sm font-medium text-gray-700 mb-1">เบอร์โทรศัพท์ (ไม่บังคับ)</label>
+                                    <input type="tel" id="profile-edit-phone" class="w-full p-3 rounded-lg border-2 border-gray-200 focus:border-lawlane-500 focus:ring-1 focus:ring-lawlane-200 transition" placeholder="เช่น 081-234-5678">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Change Password -->
+                        <div class="pt-6 border-t">
+                            <h2 class="text-xl font-semibold text-gray-800 mb-3">เปลี่ยนรหัสผ่าน (จำลอง)</h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="profile-current-password" class="block text-sm font-medium text-gray-700 mb-1">รหัสผ่านปัจจุบัน</label>
+                                    <input type="password" id="profile-current-password" class="w-full p-3 rounded-lg border-2 border-gray-200 focus:border-lawlane-500 focus:ring-1 focus:ring-lawlane-200 transition" placeholder="••••••••">
+                                </div>
+                                <div>
+                                    <label for="profile-new-password" class="block text-sm font-medium text-gray-700 mb-1">รหัสผ่านใหม่</label>
+                                    <input type="password" id="profile-new-password" class="w-full p-3 rounded-lg border-2 border-gray-200 focus:border-lawlane-500 focus:ring-1 focus:ring-lawlane-200 transition" placeholder="••••••••">
+                                </div>
+                                <div>
+                                    <label for="profile-confirm-password" class="block text-sm font-medium text-gray-700 mb-1">ยืนยันรหัสผ่านใหม่</label>
+                                    <input type="password" id="profile-confirm-password" class="w-full p-3 rounded-lg border-2 border-gray-200 focus:border-lawlane-500 focus:ring-1 focus:ring-lawlane-200 transition" placeholder="••••••••">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Save Button -->
+                        <div class="pt-6 border-t text-right">
+                            <button type="submit" id="save-profile-button" class="px-6 py-3 bg-lawlane-600 text-white font-bold rounded-full shadow-lg hover:bg-lawlane-700 transition">
+                                บันทึกการเปลี่ยนแปลง
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+
+        <!-- NEW: View 3: Task/Appointment Detail (Hidden by default) -->
+        <div id="task-detail-view" class="hidden">
+            <div class="max-w-3xl mx-auto">
+                <button onclick="return loadDashboardView('main')" class="text-lawlane-600 font-medium hover:underline mb-4">
+                    &larr; กลับไปแดชบอร์ด
+                </button>
+                <section id="task-detail-content" class="bg-white p-6 md:p-8 rounded-2xl shadow-xl border border-gray-100">
+                    <!-- Content will be injected by JS -->
+                </section>
+            </div>
+        </div>
+
+        <!-- NEW: View 4: Chat (Hidden by default) -->
+        <div id="chat-view" class="hidden">
+            <div class="max-w-3xl mx-auto">
+                <button id="chat-back-button" onclick="return false;" class="text-lawlane-600 font-medium hover:underline mb-4">
+                    &larr; กลับไปหน้ารายละเอียด
+                </button>
+                <section class="bg-white rounded-2xl shadow-xl border border-gray-100 flex flex-col" style="height: 70vh;">
+                    <!-- Chat Header -->
+                    <div id="chat-header" class="p-4 border-b">
+                        <h2 class="text-xl font-bold text-gray-900">แชทกับ: (ชื่อทนาย)</h2>
+                        <p id="chat-context" class="text-sm text-gray-500">เกี่ยวกับ: (ชื่องาน/นัดหมาย)</p>
+                    </div>
+                    
+                    <!-- Chat Messages Area -->
+                    <div id="chat-messages" class="flex-1 p-4 space-y-4 overflow-y-auto bg-gray-50">
+                        <!-- Mock Messages -->
+                        <div class="flex justify-start">
+                            <div class="bg-gray-200 text-gray-800 p-3 rounded-lg max-w-xs">
+                                <p class="text-sm">สวัสดีครับคุณสมหญิง ผมได้รับไฟล์สัญญาเช่าแล้วนะครับ กำลังตรวจสอบให้ครับ</p>
+                                <span class="text-xs text-gray-500 block text-right mt-1">10:30 น.</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <div class="bg-lawlane-600 text-white p-3 rounded-lg max-w-xs">
+                                <p class="text-sm">ขอบคุณค่ะ รบกวนด้วยนะคะ</p>
+                                <span class="text-xs text-lawlane-100 block text-right mt-1">10:31 น.</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Input Area -->
+                    <form id="chat-input-form" class="p-4 border-t bg-white">
+                        <div class="flex items-center space-x-3">
+                            <input type="text" id="chat-input" class="w-full p-3 rounded-full border-2 border-gray-200 focus:border-lawlane-500 focus:ring-1 focus:ring-lawlane-200 transition" placeholder="พิมพ์ข้อความ...">
+                            <button type="submit" class="p-3 bg-lawlane-600 text-white rounded-full hover:bg-lawlane-700 transition flex-shrink-0">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.428A1 1 0 009 16.51l.904 2.865a1 1 0 001.943-.008l.894-2.865a1 1 0 00.282-.421l5-1.428a1 1 0 001.17-1.409l-7-14z"></path></svg>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </div>
+
+        <!-- NEW: View 5: VDO Call (Hidden by default) -->
+        <div id="vdo-call-view" class="hidden">
+            <div class="max-w-4xl mx-auto"> <!-- Made wider (max-w-4xl) for video -->
+                <button id="vdo-call-back-button" onclick="return false;" class="text-lawlane-600 font-medium hover:underline mb-4">
+                    &larr; กลับไปหน้ารายละเอียด
+                </button>
+                <section class="bg-white rounded-2xl shadow-xl border border-gray-100">
+                    <!-- VDO Header -->
+                    <div id="vdo-call-header" class="p-4 border-b">
+                        <h2 class="text-xl font-bold text-gray-900">VDO Call: (ชื่องาน)</h2>
+                        <p id="vdo-call-lawyer" class="text-sm text-gray-500">กับ: (ชื่อทนาย)</p>
+                    </div>
+                    
+                    <!-- VDO Call Area -->
+                    <div class="p-4 md:p-6 bg-gray-900 relative" style="height: 60vh;">
+                        <!-- Main Video (Lawyer) -->
+                        <div id="lawyer-video-feed" class="w-full h-full bg-black rounded-lg flex items-center justify-center text-gray-500 flex-col">
+                            
+                            <svg class="w-24 h-24 text-gray-700" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path></svg>
+                            <span id="vdo-call-status" class="text-lg mt-4 text-gray-400">กำลังเชื่อมต่อ...</span>
+                            <span class="text-sm">(จำลองหน้าจอวิดีโอของทนาย)</span>
+                        </div>
+                        
+                        <!-- Client Video (Self-view) -->
+                        <div class="absolute bottom-6 right-6 w-1/4 max-w-xs h-auto bg-black rounded-md shadow-lg border-2 border-gray-700">
+                            <!-- Using aspect-ratio-16/9 tailwind utility (requires config or just use padding trick) -->
+                            <div class="aspect-w-16 aspect-h-9 flex items-center justify-center text-gray-400" style="padding-bottom: 56.25%;"> <!-- 16:9 Aspect Ratio -->
+                                <span class="text-xs p-2 text-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">(หน้าจอของคุณ)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Call Controls Area -->
+                    <div class="p-4 border-t bg-gray-100 flex justify-center items-center space-x-4">
+                        <button onclick="simulateAction('สลับปิด/เปิดไมค์')" class="p-3 bg-gray-600 text-white rounded-full hover:bg-gray-700 transition">
+                            <!-- Mic Icon -->
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93A7.001 7.001 0 0017 8a1 1 0 10-2 0a5 5 0 01-5 5A5 5 0 015 8a1 1 0 10-2 0 7.001 7.001 0 006 6.93V17H6a1 1 0 100 2h8a1 1 0 100-2h-3v-2.07z" clip-rule="evenodd"></path></svg>
+                        </button>
+                        <button onclick="simulateAction('สลับปิด/เปิดกล้อง')" class="p-3 bg-gray-600 text-white rounded-full hover:bg-gray-700 transition">
+                            <!-- Video Icon -->
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 5.106A1 1 0 0116 6v8a1 1 0 01-1.447.894l-4-2A1 1 0 0110 12V8a1 1 0 01.553-.894l4-2z"></path></svg>
+                        </button>
+                        <!-- MODIFIED: End call button goes back to task detail view -->
+                        <button onclick="loadDashboardView('task-detail', currentChatItem)" class="p-3 bg-red-600 text-white rounded-full hover:bg-red-700 transition">
+                            <!-- End Call Icon (Simplified) -->
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M3.707 3.293a1 1 0 00-1.414 1.414L10 12.414l7.707-7.707a1 1 0 00-1.414-1.414L10 9.586 3.707 3.293z" transform="rotate(90 10 10) scale(0.8) translate(2.5, 2.5)"></path><path d="M10.707 10.293a1 1 0 00-1.414 0L3 16.586V13a1 1 0 10-2 0v5a1 1 0 001 1h5a1 1 0 100-2H3.414l6.293-6.293a1 1 0 000-1.414z" transform="rotate(-135 10 10) scale(0.8) translate(-5, -5)"></path></svg>
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer (Simplified) -->
+    <footer class="bg-gray-800 text-gray-400 mt-16 py-8">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm">
+            &copy; 2025 Lawlane. All rights reserved. |
+            <a href="#" onclick="simulateAction('นโยบายความเป็นส่วนตัว')" class="hover:text-white transition">นโยบายความเป็นส่วนตัว</a> |
+            <a href="#" onclick="simulateAction('ข้อกำหนดการใช้งาน')" class="hover:text-white transition">ข้อกำหนดการใช้งาน</a>
+             (Demo Version)
+        </div>
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] space-y-3"></div>
+
+    <!-- JavaScript Module -->
+    <script type="module">
+        // --- Firebase Imports ---
+        // Assuming Firebase is initialized in the main app and auth state is managed there.
+        // For a standalone dashboard, you'd need the full Firebase init here.
+        // For this example, we'll just mock auth state.
+
+        // --- Mock User Data (Replace with actual data fetching) ---
+        let mockUser = { // Changed to let to allow modification
+            name: "สมหญิง ใจดี",
+            email: "somying@example.com",
+            phone: "", // Added phone
+            uid: "mockUserId123"
+        };
+
+        // --- NEW: Mock Data for Lists (Moved from HTML) ---
+        const mockAppointments = [
+            {
+                id: 'appt-001',
+                title: 'ปรึกษา VDO Call คดีมรดก',
+                lawyer: 'ทนายสมชาย ก.',
+                date: '26 ต.ค. 2567',
+                time: '10:00 น.',
+                type: 'VDO Call',
+                status: 'Confirmed',
+                details: 'ปรึกษาเรื่องการแบ่งมรดกที่ดินที่ยังไม่ได้แบ่ง และการจัดการผู้จัดการมรดก'
+            }
+        ];
+
+        const mockTasks = [
+            {
+                id: 'task-001',
+                title: 'ตรวจสอบสัญญาเช่าคอนโด',
+                status: 'รอทนายส่งใบเสนอราคา',
+                submitted: '24 ต.ค. 2567',
+                lawyer: 'รอดำเนินการ',
+                type: 'Document Review',
+                details: 'ส่งไฟล์สัญญาเช่าคอนโด 1 ปี ขอให้ทนายช่วยตรวจสอบข้อสัญญาที่อาจเอาเปรียบผู้เช่า'
+            },
+            {
+                id: 'task-002',
+                title: 'จดทะเบียนบริษัท ลอว์เลน จำกัด',
+                status: 'ทนายกำลังเตรียมเอกสาร',
+                submitted: '23 ต.ค. 2567',
+                lawyer: 'ทนายนิชาภา จ.',
+                type: 'Business Registration',
+                details: 'ยื่นขอจดทะเบียนบริษัท ชื่อ ลอว์เลน จำกัด, ลอว์เลน เทคโนโลยี จำกัด, ลอว์เลน กรุ๊ป จำกัด'
+            }
+        ];
+
+
+        // --- NEW: View References ---
+        let dashboardMainView;
+        let profileEditView;
+        let taskDetailView;
+        let chatView; // NEW: Chat view reference
+        let vdoCallView; // NEW: VDO Call view reference
+        
+        // --- NEW: State for Chat ---
+        let currentChatItem = null; // To store context for chat back button
+
+        // --- NEW: Dashboard View Loader ---
+        window.loadDashboardView = function(viewId, param = null) {
+            if (!dashboardMainView) dashboardMainView = document.getElementById('dashboard-main-view');
+            if (!profileEditView) profileEditView = document.getElementById('profile-edit-view');
+            if (!taskDetailView) taskDetailView = document.getElementById('task-detail-view');
+            if (!chatView) chatView = document.getElementById('chat-view'); // NEW
+            if (!vdoCallView) vdoCallView = document.getElementById('vdo-call-view'); // NEW
+
+            // Hide all views
+            if (dashboardMainView) dashboardMainView.classList.add('hidden');
+            if (profileEditView) profileEditView.classList.add('hidden');
+            if (taskDetailView) taskDetailView.classList.add('hidden');
+            if (chatView) chatView.classList.add('hidden'); // NEW
+            if (vdoCallView) vdoCallView.classList.add('hidden'); // NEW
+
+            // Show the requested view
+            if (viewId === 'profile') {
+                if (profileEditView) {
+                    profileEditView.classList.remove('hidden');
+                    // Ensure form is populated with latest mock data
+                    document.getElementById('profile-edit-name').value = mockUser.name;
+                    document.getElementById('profile-edit-email').value = mockUser.email;
+                    document.getElementById('profile-edit-phone').value = mockUser.phone || '';
+                }
+                document.title = 'จัดการโปรไฟล์ - Lawlane';
+            } else if (viewId === 'task-detail' && param) { // NEW: Handle task detail
+                if (taskDetailView) {
+                    taskDetailView.classList.remove('hidden');
+                    renderTaskDetailView(param); // Call new render function
+                }
+                document.title = 'รายละเอียดงาน - Lawlane';
+            } else if (viewId === 'chat' && param) { // NEW: Handle chat view
+                if (chatView) {
+                    chatView.classList.remove('hidden');
+                    currentChatItem = param; // Save context
+                    renderChatView(param); // Call new render function
+                }
+                document.title = 'แชทกับทนาย - Lawlane';
+            } else if (viewId === 'vdo-call' && param) { // NEW: Handle VDO Call view
+                if (vdoCallView) {
+                    vdoCallView.classList.remove('hidden');
+                    currentChatItem = param; // Save context (re-using currentChatItem)
+                    renderVdoCallView(param); // Call new render function
+                }
+                document.title = 'VDO Call - Lawlane';
+            } else {
+                // Default to main
+                if (dashboardMainView) dashboardMainView.classList.remove('hidden');
+                document.title = 'แดชบอร์ดลูกค้า - Lawlane';
+            }
+            window.scrollTo(0, 0); // Scroll to top
+            return false; // Prevent default link behavior
+        }
+        
+        // --- NEW: Function to render task/appointment details ---
+        function renderTaskDetailView(item) {
+            const detailContainer = document.getElementById('task-detail-content');
+            if (!detailContainer) return;
+
+            let theme = item.type === 'VDO Call' ? 'green' : (item.type === 'Business Registration' ? 'yellow' : 'lawlane');
+
+            detailContainer.innerHTML = `
+                <h1 class="text-3xl font-extrabold text-gray-900 mb-2">${item.title}</h1>
+                <span class="inline-block bg-${theme}-100 text-${theme}-800 text-sm font-medium px-3 py-1 rounded-full mb-6">${item.type}</span>
+                
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">สถานะ</h3>
+                        <p class="text-lg font-semibold text-gray-900">${item.status}</p>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">${item.date ? 'วันที่นัดหมาย' : 'วันที่ส่งเรื่อง'}</h3>
+                        <p class="text-lg font-semibold text-gray-900">${item.date || item.submitted} ${item.time ? '| ' + item.time : ''}</p>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium text-gray-500">ทนายผู้รับผิดชอบ</h3>
+                        <p class="text-lg font-semibold text-gray-900">${item.lawyer || 'รอดำเนินการ'}</p>
+                    </div>
+                    <div class="pt-4 border-t">
+                        <h3 class="text-sm font-medium text-gray-500">รายละเอียด</h3>
+                        <p class="text-gray-800 mt-1 whitespace-pre-line">${item.details || 'ไม่มีรายละเอียดเพิ่มเติม'}</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-6 border-t">
+                    <!-- MODIFIED: onclick now loads 'chat' view -->
+                    <button onclick='loadDashboardView("chat", ${JSON.stringify(item)})' class="px-5 py-2 bg-lawlane-600 text-white font-semibold rounded-full hover:bg-lawlane-700 transition">
+                        แชทกับทนาย
+                    </button>
+                    ${item.type === 'VDO Call' ? `
+                    <!-- MODIFIED: onclick now loads 'vdo-call' view -->
+                    <button onclick='loadDashboardView("vdo-call", ${JSON.stringify(item)})' class="ml-2 px-5 py-2 bg-green-600 text-white font-semibold rounded-full hover:bg-green-700 transition">
+                        เข้าร่วม VDO Call (เมื่อถึงเวลา)
+                    </button>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // --- NEW: Function to render chat view ---
+        function renderChatView(item) {
+            const chatHeader = document.getElementById('chat-header');
+            const chatContext = document.getElementById('chat-context');
+            const chatBackButton = document.getElementById('chat-back-button');
+            const chatMessagesContainer = document.getElementById('chat-messages');
+
+            if (chatHeader) {
+                chatHeader.querySelector('h2').textContent = `แชทกับ: ${item.lawyer || 'ฝ่ายสนับสนุน'}`;
+            }
+            if (chatContext) {
+                chatContext.textContent = `เกี่ยวกับ: ${item.title}`;
+            }
+            
+            // Set back button functionality
+            if (chatBackButton) {
+                chatBackButton.onclick = () => loadDashboardView('task-detail', item);
+            }
+
+            // TODO: Load actual chat history from Firestore based on item.id
+            // For now, it just shows mock messages in HTML
+            // Clear mock messages if needed and load real ones
+            
+            // Scroll to bottom
+            if (chatMessagesContainer) {
+                chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+            }
+        }
+        
+        // --- NEW: Function to render VDO Call view ---
+        function renderVdoCallView(item) {
+            const vdoHeader = document.getElementById('vdo-call-header');
+            const vdoLawyer = document.getElementById('vdo-call-lawyer');
+            const vdoBackButton = document.getElementById('vdo-call-back-button');
+            const vdoStatus = document.getElementById('vdo-call-status');
+
+            if (vdoHeader) {
+                vdoHeader.querySelector('h2').textContent = `VDO Call: ${item.title}`;
+            }
+            if (vdoLawyer) {
+                vdoLawyer.textContent = `กับ: ${item.lawyer || 'ฝ่ายสนับสนุน'}`;
+            }
+            if (vdoBackButton) {
+                vdoBackButton.onclick = () => loadDashboardView('task-detail', item);
+            }
+            
+            // Simulate connection
+            if (vdoStatus) {
+                vdoStatus.textContent = 'กำลังเชื่อมต่อ...';
+                vdoStatus.classList.remove('text-green-400'); // Reset color
+                setTimeout(() => {
+                    // Check if user is still on this view
+                    if(document.getElementById('vdo-call-view').classList.contains('hidden')) return; 
+                    
+                    vdoStatus.textContent = `เชื่อมต่อกับ ${item.lawyer} แล้ว`;
+                    vdoStatus.classList.add('text-green-400');
+                }, 2500); // Simulate connection time
+            }
+        }
+        
+        // --- NEW: Function to handle sending a chat message ---
+        window.handleSendMessage = function() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (message === '') return;
+
+            const messagesContainer = document.getElementById('chat-messages');
+            
+            // 1. Create message bubble (Client)
+            const messageBubble = document.createElement('div');
+            messageBubble.className = 'flex justify-end';
+            messageBubble.innerHTML = `
+                <div class="bg-lawlane-600 text-white p-3 rounded-lg max-w-xs">
+                    <p class="text-sm">${message.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
+                    <span class="text-xs text-lawlane-100 block text-right mt-1">${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.</span>
+                </div>
+            `;
+            messagesContainer.appendChild(messageBubble);
+
+            // 2. Clear input
+            input.value = '';
+
+            // 3. Scroll to bottom
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // 4. TODO: Save message to Firestore
+            console.log("Sending message (mock):", message, "for item:", currentChatItem.id);
+            
+            // 5. Mock reply (simulate lawyer)
+            setTimeout(() => {
+                const replyBubble = document.createElement('div');
+                replyBubble.className = 'flex justify-start';
+                replyBubble.innerHTML = `
+                    <div class="bg-gray-200 text-gray-800 p-3 rounded-lg max-w-xs">
+                        <p class="text-sm">ได้รับข้อความแล้วครับ (จำลองการตอบกลับ)</p>
+                        <span class="text-xs text-gray-500 block text-right mt-1">${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.</span>
+                    </div>
+                `;
+                messagesContainer.appendChild(replyBubble);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }, 1500);
+        }
+
+        // --- NEW: Function to render lists on dashboard ---
+        function renderDashboardLists() {
+            const apptContainer = document.getElementById('upcoming-appointments');
+            const taskContainer = document.getElementById('ongoing-tasks');
+
+            if (apptContainer) {
+                if (mockAppointments.length > 0) {
+                    apptContainer.innerHTML = mockAppointments.map(item => `
+                        <div class="bg-green-50 p-4 rounded-lg border border-green-200 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                            <div>
+                                <p class="font-semibold text-green-800">${item.title}</p>
+                                <p class="text-sm text-gray-600">กับ: ${item.lawyer} | วันที่: ${item.date} | เวลา: ${item.time}</p>
+                            </div>
+                            <!-- MODIFIED: onclick now passes the full item object -->
+                            <button onclick='loadDashboardView("task-detail", ${JSON.stringify(item)})' class="flex-shrink-0 px-3 py-1 bg-green-600 text-white text-xs font-semibold rounded-full hover:bg-green-700 self-start sm:self-center">ดูรายละเอียด</button>
+                        </div>
+                    `).join('');
+                } else {
+                    apptContainer.innerHTML = '<p class="text-gray-500 italic">ไม่มีนัดหมายที่กำลังจะมาถึง</p>';
+                }
+            }
+            
+            if (taskContainer) {
+                if (mockTasks.length > 0) {
+                    taskContainer.innerHTML = mockTasks.map(item => {
+                        let theme = item.type === 'Business Registration' ? 'yellow' : 'lawlane';
+                        return `
+                        <div class="bg-${theme}-50 p-4 rounded-lg border border-${theme}-200 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                            <div>
+                                <p class="font-semibold text-${theme}-800">${item.title}</p>
+                                <p class="text-sm text-gray-600">สถานะ: ${item.status} | ส่งเมื่อ: ${item.submitted}</p>
+                            </div>
+                            <!-- MODIFIED: onclick now passes the full item object -->
+                            <button onclick='loadDashboardView("task-detail", ${JSON.stringify(item)})' class="flex-shrink-0 px-3 py-1 bg-${theme}-600 text-white text-xs font-semibold rounded-full hover:bg-${theme}-700 self-start sm:self-center">ดูรายละเอียด</button>
+                        </div>
+                        `
+                    }).join('');
+                } else {
+                    taskContainer.innerHTML = '<p class="text-gray-500 italic">ไม่มีงานที่กำลังดำเนินการ</p>';
+                }
+            }
+        }
+
+
+        // --- UTILITY FUNCTIONS (Copied) ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return; // Add check
+            const toast = document.createElement('div');
+            let bgColor, textColor, icon;
+             if (type === 'error') { bgColor = 'bg-red-500'; textColor = 'text-white'; icon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>'; }
+             else if (type === 'info') { bgColor = 'bg-lawlane-500'; textColor = 'text-white'; icon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>'; }
+             else { bgColor = 'bg-green-500'; textColor = 'text-white'; icon = '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>'; }
+            toast.className = `relative flex items-center p-4 rounded-lg shadow-lg transform translate-x-10 opacity-0 transition-all duration-300 ease-in-out ${bgColor} ${textColor}`;
+            toast.innerHTML = `<span class="mr-3">${icon}</span><span>${message}</span><button class"absolute top-2 right-2 text-lg" onclick="this.parentElement.remove()">&times;</button>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('translate-x-10', 'opacity-0'); }, 10);
+            setTimeout(() => { toast.classList.add('translate-x-10', 'opacity-0'); setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        window.simulateAction = function(message) {
+            console.log("Simulating Action:", message);
+            showToast(`จำลองการดำเนินการ: ${message}`, 'info');
+            return false;
+        }
+
+        // --- NEW: Helper to update UI elements ---
+        function updateProfileUI() {
+            const greetingEl = document.getElementById('client-greeting');
+            const profileNameEl = document.getElementById('profile-name');
+            const profileEmailEl = document.getElementById('profile-email');
+            const profileInitialsEl = document.getElementById('profile-initials');
+
+            if (mockUser) {
+                if (greetingEl) greetingEl.textContent = `สวัสดี, ${mockUser.name.split(' ')[0]}`;
+                if (profileNameEl) profileNameEl.textContent = mockUser.name;
+                if (profileEmailEl) profileEmailEl.textContent = mockUser.email;
+                 // Calculate Initials
+                if (profileInitialsEl && mockUser.name) {
+                    const nameParts = mockUser.name.split(' ');
+                    const initials = nameParts.length > 1
+                        ? nameParts[0][0].toUpperCase() + nameParts[nameParts.length - 1][0].toUpperCase()
+                        : nameParts[0][0].toUpperCase();
+                    profileInitialsEl.textContent = initials;
+                }
+            }
+        }
+
+
+        // --- DASHBOARD INITIALIZATION ---
+        function initDashboard() {
+            // Get view references
+            dashboardMainView = document.getElementById('dashboard-main-view');
+            profileEditView = document.getElementById('profile-edit-view');
+            taskDetailView = document.getElementById('task-detail-view');
+            chatView = document.getElementById('chat-view'); // NEW
+            vdoCallView = document.getElementById('vdo-call-view'); // NEW
+            
+            // Populate user info (using mock data)
+            updateProfileUI();
+
+            // NEW: Render the dynamic lists
+            renderDashboardLists();
+
+            // Populate the edit form as well
+            document.getElementById('profile-edit-name').value = mockUser.name;
+            document.getElementById('profile-edit-email').value = mockUser.email;
+            document.getElementById('profile-edit-phone').value = mockUser.phone || '';
+
+
+            // TODO: Fetch real appointments, tasks, and documents from Firestore based on user ID.
+            // For now, the mock data is hardcoded in the HTML structure.
+            
+            // NEW: Add listener for profile save button
+            const profileForm = document.getElementById('profile-edit-form');
+            profileForm?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const newName = document.getElementById('profile-edit-name').value;
+                const newPhone = document.getElementById('profile-edit-phone').value;
+                
+                // --- Mock Save ---
+                // In a real app, you'd update this in Firestore
+                mockUser.name = newName;
+                mockUser.phone = newPhone;
+                
+                console.log("Mock saving profile:", mockUser);
+                
+                // Update the UI on the dashboard
+                updateProfileUI();
+                
+                showToast('บันทึกโปรไฟล์สำเร็จแล้ว', 'success');
+                
+                // Handle password change (mock)
+                const newPass = document.getElementById('profile-new-password').value;
+                if (newPass) {
+                    console.log("Mock password change requested.");
+                    // Add logic to change password via Firebase Auth
+                    showToast('จำลองการเปลี่ยนรหัสผ่านสำเร็จ', 'info');
+                    // Clear fields
+                    document.getElementById('profile-current-password').value = '';
+                    document.getElementById('profile-new-password').value = '';
+                    document.getElementById('profile-confirm-password').value = '';
+                }
+
+                // Go back to main dashboard
+                loadDashboardView('main');
+            });
+            
+            // NEW: Add listener for chat input form
+            const chatForm = document.getElementById('chat-input-form');
+            chatForm?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleSendMessage();
+            });
+
+
+            console.log("Client Dashboard Initialized.");
+        }
+
+        // Mock Logout Function
+        window.handleLogout = function() {
+            showToast('จำลองการออกจากระบบ...', 'info');
+            // In a real app, this would call Firebase signOut and redirect
+            setTimeout(() => {
+                 window.location.href = 'lawlane_ai_integrated.html#marketplace'; // Redirect to main page
+            }, 1500);
+            return false;
+        }
+
+        // Run the dashboard initialization
+        initDashboard();
+
+    </script>
+
+</body>
+</html>
+
+
+
+
